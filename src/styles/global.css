@@ -1080,6 +1080,17 @@ a[href^="http"]::after {
   max-height: min(34rem, 78svh);
 }
 
+/* `<figure class="center">`: a single picture centered in the text column. */
+.prose figure.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.prose figure.center figcaption {
+  text-align: center;
+}
+
 /* Pictures that already carry a device frame sit on the page without a box. */
 .prose figure.plain img {
   border: 0;
