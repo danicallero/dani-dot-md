@@ -15,11 +15,13 @@ interface Props {
   published?: Date;
   tags?: string[];
   noindex?: boolean;
+  /** Path of this page's plain-markdown twin, advertised to agents. */
+  markdown?: string;
   /** Extra schema.org nodes for this page, added to the site-wide graph. */
   jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description = site.description, image, type = 'website', published, tags = [], noindex = false, jsonLd = [] } = Astro.props;
+const { title, description = site.description, image, type = 'website', published, tags = [], noindex = false, markdown, jsonLd = [] } = Astro.props;
 
 // <title> keeps the site name unless the page title is already long.
 const pageTitle = title ?? site.name;
@@ -110,6 +112,7 @@ const graph = {
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     <link rel="alternate" type="application/rss+xml" title={`${site.domain} blog`} href="/rss.xml" />
     {site.profiles.slice(0, 2).map((href) => <link rel="me" href={href} />)}
 

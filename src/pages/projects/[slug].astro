@@ -64,7 +64,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={project.title} description={project.description} jsonLd={jsonLd}>
+<BaseLayout title={project.title} description={project.description} jsonLd={jsonLd} markdown={`/projects/${project.slug}.md`}>
   <div class="container" data-article>
     <header class="page-head">
       <a class="crumb caps" href="/projects/">← Projects</a>
