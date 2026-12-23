@@ -1,0 +1,32 @@
+---
+import { playlists } from '../data/site';
+---
+
+<section class="section row" id="music">
+  <div>
+    <h2>Music</h2>
+    <p class="aside">My favorite playlists</p>
+  </div>
+  <div class="music">
+    <canvas class="wave" aria-hidden="true"></canvas>
+    <ul class="playlists">
+      {
+        playlists.map((p) => (
+          <li>
+            <a href={p.href} rel="noopener noreferrer" target="_blank" data-speed={p.speed} data-energy={p.energy}>
+              <img src={p.cover} alt="" width="555" height="555" loading="lazy" decoding="async" />
+              <strong>{p.name}</strong>
+              {p.about && <span lang={p.lang}>{p.about}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { setupWave } from '../scripts/wave';
+
+  setupWave();
+</script>

@@ -1,0 +1,19 @@
+---
+import { site, links } from '../data/site';
+import Icon from './Icon.astro';
+
+const profiles = links.filter((l) => l.href.startsWith('http'));
+---
+
+<ul class="social">
+  <li><a class="icon-button" href={`mailto:${site.email}`} aria-label={`Email, ${site.email}`} title={site.email}><Icon name="mail" /></a></li>
+  {
+    profiles.map((l) => (
+      <li>
+        <a class="icon-button" href={l.href} rel="noopener noreferrer" target="_blank" aria-label={l.label} title={l.label}>
+          <Icon name={l.icon} />
+        </a>
+      </li>
+    ))
+  }
+</ul>

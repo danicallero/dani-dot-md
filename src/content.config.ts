@@ -10,6 +10,8 @@ const blog = defineCollection({
     date: z.date(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /** Picture for the share image, when the first one of the gallery doesn't survive the crop. */
+    share: z.string().optional(),
     gallery: z
       .array(
         z.object({

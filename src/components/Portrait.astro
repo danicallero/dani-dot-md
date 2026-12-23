@@ -1,0 +1,24 @@
+---
+import { site, dialogue } from '../data/site';
+
+interface Props {
+  class?: string;
+}
+---
+
+<!-- The first photo is always the one on GitHub right now. The copy here is for when GitHub doesn't answer. -->
+<div class:list={['portrait', Astro.props.class]} data-dialogue={JSON.stringify(dialogue)}>
+  <button type="button" aria-label="Next photo of Dani">
+    <img src={site.avatar} alt="Portrait of Dani" width="460" height="460" decoding="sync" fetchpriority="high" style="view-transition-name: portrait; view-transition-class: entry" onerror="this.onerror = null; this.src = '/avatar.jpg'" />
+  </button>
+  <p class="says">
+    <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M4 19c5-6 11-11.5 20-16.5-2.5 5-2.7 10.5-.5 16.5"></path></svg>
+    <span class="line">{dialogue.hello}</span>
+  </p>
+</div>
+
+<script>
+  import { setupPortrait } from '../scripts/portrait';
+
+  setupPortrait();
+</script>

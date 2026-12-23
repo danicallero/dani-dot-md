@@ -17,11 +17,15 @@ interface Props {
   noindex?: boolean;
   /** Path of this page's plain-markdown twin, advertised to agents. */
   markdown?: string;
+  /** Long-form pages: the title joins the header once it scrolls away. */
+  reading?: boolean;
+  /** The list a long page belongs to, for the way back in the header. */
+  back?: { href: string; label: string };
   /** Extra schema.org nodes for this page, added to the site-wide graph. */
   jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description = site.description, image, type = 'website', published, tags = [], noindex = false, markdown, jsonLd = [] } = Astro.props;
+const { title, description = site.description, image, type = 'website', published, tags = [], noindex = false, markdown, reading = false, back, jsonLd = [] } = Astro.props;
 
 // <title> keeps the site name unless the page title is already long.
 const pageTitle = title ?? site.name;
@@ -49,7 +53,7 @@ const graph = {
       url: `${site.url}/`,
       ...(isHome ? { mainEntityOfPage: { '@id': `${site.url}/#profilepage` } } : {}),
       email: site.email,
-      image: new URL('/portrait.jpg', site.url).href,
+      image: site.avatar,
       jobTitle: site.role,
       homeLocation: { '@type': 'Place', name: site.location },
       sameAs: site.profiles,
@@ -91,6 +95,8 @@ const graph = {
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
     <script is:inline>
+      // global.css keeps every CSS transition off while this is here.
+      document.documentElement.dataset.loading = '';
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -104,12 +110,15 @@ const graph = {
         navigation: auto;
       }
     </style>
+    <!-- Where supported, the next page is already here by the time you press. Only pages, no files. -->
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }] }, eagerness: 'moderate' }] })} />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <meta name="author" content={site.name} />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
     {!noindex && <link rel="canonical" href={canonical} />}
 
+    <link rel="preconnect" href="https://avatars.githubusercontent.com" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
@@ -143,10 +152,23 @@ const graph = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    <Header title={reading ? title : undefined} back={back} />
     <main id="main"><slot /></main>
-    <Footer />
+    <Footer markdown={markdown} />
     <script>
+      import { setupPreviews } from '../scripts/previews';
+
+      setupPreviews();
+    </script>
+    <script>
+      // A frame with the final colours has to be painted before anything is allowed to fade.
+      requestAnimationFrame(() => requestAnimationFrame(() => delete document.documentElement.dataset.loading));
+
+      const header = document.querySelector('.site-header');
+      const scrolled = () => header?.classList.toggle('scrolled', scrollY > 0);
+      addEventListener('scroll', scrolled, { passive: true });
+      scrolled();
+
       const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
       btn?.addEventListener('click', () => {
         const root = document.documentElement;

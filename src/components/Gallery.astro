@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import LightboxDialog from './LightboxDialog.astro';
+import { fullSize } from '../lib/full-size';
 
 interface Item {
   type: 'image' | 'video';
@@ -37,18 +38,21 @@ const items = await Promise.all(
   }),
 );
 const firstStill = items.findIndex((item) => item.type === 'image');
+
+// At its usual height, a strip this short would leave a hole at the end of the page's width.
+const short = variant === 'strip' && items.reduce((sum, { width, height }) => sum + width! / height!, 0) < 2.4;
 ---
 
 <div class="gallery-root" data-gallery>
-  <div class:list={['gallery', variant]} data-track>
+  <div class:list={['gallery', variant, { short }]} data-track>
     {
       items.map((item, i) => (
-        <figure class="g-item">
+        <figure class="g-item" style={`--ratio: ${(item.width! / item.height!).toFixed(4)}`}>
         <button
           type="button"
           data-index={i}
           data-lb-type={item.type}
-          data-lb-src={item.src}
+          data-lb-src={fullSize(item.src)}
           data-lb-caption={item.caption ?? ''}
           data-lb-poster={item.poster}
           aria-label={`Open ${item.caption ?? (item.type === 'video' ? 'video' : 'image')}`}
@@ -58,7 +62,7 @@ const firstStill = items.findIndex((item) => item.type === 'image');
           ) : (
             <img src={item.src} alt={item.caption ?? ''} width={item.width} height={item.height} loading={variant === 'strip' ? 'eager' : 'lazy'} decoding="async" style={transitionName && i === firstStill ? `view-transition-name: ${transitionName}; view-transition-class: entry` : undefined} />
           )}
-          {item.type === 'video' && <span class="tag">video</span>}
+          {item.type === 'video' && <span class="badge">video</span>}
         </button>
         {item.caption && <figcaption>{item.caption}</figcaption>}
         </figure>

@@ -1,3 +1,4 @@
+import { textFile } from '../lib/text-file';
 import { aboutMarkdown } from '../lib/markdown';
 
-export const GET = () => new Response(aboutMarkdown(), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+export const GET = () => textFile(aboutMarkdown(), 'text/markdown');

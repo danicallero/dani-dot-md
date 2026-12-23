@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  iconOnly?: boolean;
+}
+const { iconOnly = false } = Astro.props;
+---
+
+<button class:list={['share', iconOnly ? 'icon-button' : 'button']} type="button" hidden>
+  <Icon name="share" />
+  <span data-share-label class:list={{ 'sr-only': iconOnly }}>Share</span>
+</button>

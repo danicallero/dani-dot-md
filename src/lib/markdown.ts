@@ -1,19 +1,20 @@
 import type { CollectionEntry } from 'astro:content';
 import type { Block, Project } from '../data/projects';
-import { site, interests, links } from '../data/site';
+import { site, bio, interests, links, playlists } from '../data/site';
+import { NOTE } from './inline';
 
 const abs = (path: string) => (/^https?:/.test(path) ? path : new URL(path, site.url).href);
 
 /** Root-relative links and images become absolute, so the text still works when read away from the site. */
 const absolutize = (md: string) =>
-  md.replace(/(\]\()(\/[^)\s]*)/g, (_m, open: string, path: string) => `${open}${abs(path)}`);
+  md.replace(NOTE, ' ($1)').replace(/(\]\()(\/[^)\s]*)/g, (_m, open: string, path: string) => `${open}${abs(path)}`);
 
 const blocks = (list: Block[]) =>
   list
     .map((b) => {
       if (b.type === 'p') return absolutize(b.text);
       if (b.type === 'list') return b.items.map((i) => `- ${absolutize(i)}`).join('\n');
-      return `![${b.alt}](${abs(b.src)})\n*${b.caption}*`;
+      return (b.type === 'row' ? b.figures : [b]).map((f) => `![${f.alt}](${abs(f.src)})\n*${absolutize(f.caption)}*`).join('\n\n');
     })
     .join('\n\n');
 
@@ -56,10 +57,10 @@ export const postMarkdown = (post: CollectionEntry<'blog'>) => {
 
 export const aboutMarkdown = () =>
   [
-    '# About',
-    `${site.role} · ${site.location}`,
-    `I'm Daniel Callero Costales, Dani for short. I'm studying Computer Science at the Universidade da Coruña and mostly write web and mobile apps.`,
-    `I volunteer at [GPUL](https://gpul.org), a local open-source community. For HackUDC 2026 I worked on the staff app, the accreditation passes, the website and the social media. I'm co-directing HackUDC 2027.`,
-    `## Interests\n\n${interests.map((i) => `- ${i}`).join('\n')}`,
+    `# ${site.name}`,
+    `${site.role} in ${site.location}`,
+    ...bio.map(absolutize),
+    `## Things I like\n\n${interests.map((i) => `- ${i}`).join('\n')}`,
+    `## Music\n\nMy favorite playlists:\n\n${playlists.map((p) => `- [${p.name}](${p.href})${p.about ? `: ${p.about}` : ''}`).join('\n')}`,
     `## Elsewhere\n\n- Email: ${site.email}\n${links.map((l) => `- [${l.label}](${abs(l.href)})`).join('\n')}`,
   ].join('\n\n');

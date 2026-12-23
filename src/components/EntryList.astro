@@ -1,19 +1,13 @@
 ---
-export interface Entry {
-  href: string;
-  title: string;
-  desc?: string;
-  meta?: string;
-  tags?: string[];
-  image?: string;
-  alt?: string;
-  /** Unique key for the shared-element transition into the detail page. */
-  name?: string;
-}
+import type { Entry } from '../lib/entries';
+import Icon from './Icon.astro';
+
 interface Props {
   items: Entry[];
+  /** Level of each title, one below the heading above the list. */
+  level?: 'h2' | 'h3';
 }
-const { items } = Astro.props;
+const { items, level: Title = 'h2' } = Astro.props;
 ---
 
 <ul class="index">
@@ -21,20 +15,15 @@ const { items } = Astro.props;
     items.map((e, i) => (
       <li>
         <a href={e.href}>
-          <span class="num">{String(i + 1).padStart(2, '0')}</span>
-          <span class="thumb" aria-hidden="true" style={e.image && e.name ? `view-transition-name: entry-${e.name}; view-transition-class: entry` : undefined}>
-            {e.image && <img src={e.image} alt="" loading="lazy" decoding="async" />}
+          <span class="thumb" aria-hidden="true" style={e.image ? `view-transition-name: entry-${e.name}; view-transition-class: entry` : undefined}>
+            {e.image && <img src={e.image} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding={i < 3 ? 'sync' : 'async'} />}
           </span>
-          <span class="entry-text">
-            <span class="title">{e.title}</span>
-            {e.desc && <span class="desc">{e.desc}</span>}
-            {e.tags && e.tags.length > 0 && (
-              <span class="tags tags--small">
-                {e.tags.map((t) => <span class="tag">{t}</span>)}
-              </span>
-            )}
+          <Title class="title">{e.title}</Title>
+          <span class="desc">{e.desc}</span>
+          <span class="facts">
+            <span><Icon name="calendar" />{e.date}</span>
+            <span><Icon name="clock" />{e.time}</span>
           </span>
-          <span class="year">{e.meta}</span>
         </a>
       </li>
     ))

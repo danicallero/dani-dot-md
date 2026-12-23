@@ -1,3 +1,4 @@
+import { textFile } from '../../lib/text-file';
 import { publishedPosts } from '../../lib/posts';
 import { postMarkdown } from '../../lib/markdown';
 
@@ -6,4 +7,4 @@ export async function getStaticPaths() {
 }
 
 export const GET = ({ props }: { props: { post: Parameters<typeof postMarkdown>[0] } }) =>
-  new Response(postMarkdown(props.post), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+  textFile(postMarkdown(props.post), 'text/markdown');

@@ -1,22 +1,23 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Gallery from '../../components/Gallery.astro';
-import ArticleLightbox from '../../components/ArticleLightbox.astro';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import type { CollectionEntry } from 'astro:content';
 import { breadcrumbs, ogKey, ogUrl } from '../../lib/seo';
 import { site } from '../../data/site';
 import { render } from 'astro:content';
 import { publishedPosts } from '../../lib/posts';
 import { longDate } from '../../lib/dates';
+import { readingTime } from '../../lib/reading-time';
 
 export async function getStaticPaths() {
-  const posts = await publishedPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = (await publishedPosts()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const neighbour = (p?: CollectionEntry<'blog'>) =>
+  p && { href: `/blog/${p.id}/`, title: p.data.title, image: p.data.gallery?.find((g) => g.type === 'image')?.src };
 const { title, description, date, tags, gallery } = post.data;
-const fmt = longDate(date);
 const url = new URL(`/blog/${post.id}/`, site.url).href;
 const jsonLd = [
   {
@@ -43,29 +44,23 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} type="article" published={date} tags={tags} markdown={`/blog/${post.id}.md`} jsonLd={jsonLd}>
-  <div class="container" data-article>
-    <header class="article page-head">
-      <a class="crumb caps" href="/blog/">← Blog</a>
-      <h1 class="display">{title}</h1>
-      <p class="meta">
-        <time datetime={date.toISOString()}>{fmt}</time>
-      </p>
-      {
-        tags.length > 0 && (
-          <ul class="tags">
-            {tags.map((t) => <li class="tag">{t}</li>)}
-          </ul>
-        )
-      }
-    </header>
-    {gallery && gallery.length > 0 && <Gallery items={gallery} variant="strip" standalone={false} transitionName={`entry-${post.id}`} />}
-    <article class="article">
-      <div class="prose">
-        <Content />
-      </div>
-      <p class="section-foot" style="margin-bottom:var(--s5)"><a class="line-link" href="/blog/">All posts</a></p>
-    </article>
-  </div>
-  <ArticleLightbox />
-</BaseLayout>
+<ReadingLayout
+  title={title}
+  description={description}
+  type="article"
+  published={date}
+  markdown={`/blog/${post.id}.md`}
+  jsonLd={jsonLd}
+  parent={{ href: '/blog/', label: 'Blog' }}
+  lead={description}
+  date={{ text: longDate(date), datetime: date.toISOString() }}
+  time={readingTime(post.body ?? '')}
+  tags={tags}
+  gallery={gallery}
+  transitionName={post.id}
+  toc={headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }))}
+  newer={neighbour(newer)}
+  older={neighbour(older)}
+>
+  <Content />
+</ReadingLayout>

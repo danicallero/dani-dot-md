@@ -14,7 +14,7 @@ import LightboxDialog from './LightboxDialog.astro';
 
   const dialog = document.getElementById('article-lightbox') as HTMLDialogElement | null;
   const triggers = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-article] .gallery button[data-lb-src], [data-article] .prose figure img'),
+    document.querySelectorAll<HTMLElement>('[data-article] .gallery button[data-lb-src], [data-article] .prose :is(figure, .note) img'),
   );
 
   if (dialog && triggers.length) {
@@ -23,8 +23,10 @@ import LightboxDialog from './LightboxDialog.astro';
         return { type: el.dataset.lbType || 'image', src: el.dataset.lbSrc!, caption: el.dataset.lbCaption || '', poster: el.dataset.lbPoster };
       }
       const img = el as HTMLImageElement;
-      const caption = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim();
-      return { type: 'image', src: img.currentSrc || img.src, caption: caption || img.alt };
+      const text = img.closest('figure')?.querySelector('figcaption')?.cloneNode(true) as HTMLElement | undefined;
+      text?.querySelectorAll('.note, .note-ref').forEach((note) => note.remove());
+      const caption = text?.textContent?.trim();
+      return { type: 'image', src: img.dataset.full || img.currentSrc || img.src, caption: caption || img.alt };
     });
 
     const viewer = setupLightbox(dialog, items, (i) => {

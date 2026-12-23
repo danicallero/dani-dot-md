@@ -1,13 +1,13 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Gallery from '../../components/Gallery.astro';
-import ArticleLightbox from '../../components/ArticleLightbox.astro';
-import { inline } from '../../lib/inline';
-import type { Block } from '../../data/projects';
+import { fullSize } from '../../lib/full-size';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { createInline } from '../../lib/inline';
+import { projectReadingTime } from '../../lib/reading-time';
+import type { Block, Figure } from '../../data/projects';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { projects } from '../../data/projects';
+import { projects, coverOf, type Project } from '../../data/projects';
 import { breadcrumbs, ogKey, ogUrl } from '../../lib/seo';
 import { site } from '../../data/site';
 
@@ -20,8 +20,11 @@ export function getStaticPaths() {
 }
 
 const { project, prev, next } = Astro.props;
+const neighbour = (p?: Project) => p && { href: `/projects/${p.slug}/`, title: p.title, image: coverOf(p) };
+const inline = createInline();
+const intro = project.longDescription.split(/\n\n+/).map(inline);
 
-// Pictures keep their size on the page, and tall ones (phones) sit beside the text.
+// The browser reserves each picture's space before it loads.
 const sizeOf = async (src: string) => {
   try {
     const { width = 0, height = 0 } = await sharp(await readFile(join(process.cwd(), 'public', src))).metadata();
@@ -30,12 +33,11 @@ const sizeOf = async (src: string) => {
     return { width: 0, height: 0 };
   }
 };
-type Sized = Block & { width?: number; height?: number };
-const sections: { label: string; blocks: Sized[] }[] = await Promise.all(
-  (project.sections ?? []).map(async (s) => ({
-    label: s.label,
-    blocks: await Promise.all(s.blocks.map(async (b): Promise<Sized> => (b.type === 'figure' ? { ...b, ...(await sizeOf(b.src)) } : b))),
-  })),
+type Sized = Exclude<Block, Figure> | (Figure & { width: number; height: number });
+const sized = async (b: Block): Promise<Sized> => (b.type === 'figure' ? { ...b, ...(await sizeOf(b.src)) } : b);
+const slugify = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+const sections: { id: string; label: string; blocks: Sized[] }[] = await Promise.all(
+  (project.sections ?? []).map(async (s) => ({ id: slugify(s.label), label: s.label, blocks: await Promise.all(s.blocks.map(sized)) })),
 );
 const host = (u: string) => new URL(u).host.replace(/^www\./, '');
 const path = `/projects/${project.slug}/`;
@@ -64,84 +66,74 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={project.title} description={project.description} jsonLd={jsonLd} markdown={`/projects/${project.slug}.md`}>
-  <div class="container" data-article>
-    <header class="page-head">
-      <a class="crumb caps" href="/projects/">← Projects</a>
-      <h1 class="display">{project.title}</h1>
-      <p class="page-lead">{project.description}</p>
-      <ul class="tags">
-        {project.tags.map((t) => <li class="tag">{t}</li>)}
+<ReadingLayout
+  title={project.title}
+  description={project.description}
+  jsonLd={jsonLd}
+  markdown={`/projects/${project.slug}.md`}
+  lead={project.description}
+  parent={{ href: '/projects/', label: 'Projects' }}
+  date={{ text: String(project.year), datetime: String(project.year) }}
+  time={projectReadingTime(project)}
+  links={[
+    ...(project.url ? [{ icon: 'globe' as const, text: host(project.url), href: project.url }] : []),
+    ...(project.github ? [{ icon: 'github' as const, text: 'Code', href: project.github }] : []),
+  ]}
+  tags={project.tags}
+  gallery={project.gallery}
+  transitionName={project.slug}
+  toc={sections}
+  newer={neighbour(prev)}
+  older={neighbour(next)}
+>
+  {intro.map((para) => <p set:html={para} />)}
+  {
+    sections.length === 0 && project.highlights.length > 0 && (
+      <ul class="dash-list">
+        {project.highlights.map((h) => <li>{h}</li>)}
       </ul>
-    </header>
-
-    {project.gallery && project.gallery.length > 0 && <Gallery items={project.gallery} variant="strip" standalone={false} transitionName={`entry-${project.slug}`} />}
-
-    <dl class="meta-grid">
-      <div><dt>Year</dt><dd>{project.year}</dd></div>
-      {project.github && <div><dt>Source</dt><dd><a class="inline-link" href={project.github} rel="noopener noreferrer" target="_blank">{host(project.github)}{new URL(project.github).pathname}</a></dd></div>}
-      {project.url && <div><dt>Live</dt><dd><a class="inline-link" href={project.url} rel="noopener noreferrer" target="_blank">{host(project.url)}</a></dd></div>}
-    </dl>
-
-    <section class="section row compact">
-      <h2 class="label">Overview</h2>
-      <div class="prose flow">
-        {project.longDescription.split(/\n\n+/).map((para) => <p set:html={inline(para)} />)}
-        {
-          project.highlights.length > 0 && (
-            <aside class="details">
-              <h3 class="side-label">Details</h3>
-              <ul class="dash-list">
-                {project.highlights.map((h) => <li>{h}</li>)}
-              </ul>
-            </aside>
-          )
-        }
-      </div>
-    </section>
-
-    {
-      sections.map((section) => (
-        <section class="section row compact">
-          <h2 class="label">{section.label}</h2>
-          <div class="prose flow">
-            {section.blocks.map((block) =>
-              block.type === 'p' ? (
-                <p set:html={inline(block.text)} />
-              ) : block.type === 'list' ? (
-                <ul class="dash-list">
-                  {block.items.map((item) => (
-                    <li set:html={inline(item)} />
-                  ))}
-                </ul>
-              ) : (
-                <figure class:list={{ plain: block.plain, portrait: (block.height ?? 0) > (block.width ?? 0) * 1.2 }}>
-                  <img src={block.src} alt={block.alt} width={block.width || undefined} height={block.height || undefined} loading="lazy" />
-                  <figcaption>{block.caption}</figcaption>
+    )
+  }
+  {
+    sections.map((section) => (
+      <section>
+        <h2 id={section.id}>{section.label}</h2>
+        {section.blocks.map((block) =>
+          block.type === 'p' ? (
+            <p set:html={inline(block.text)} />
+          ) : block.type === 'list' ? (
+            <ul class="dash-list">
+              {block.items.map((item) => (
+                <li set:html={inline(item)} />
+              ))}
+            </ul>
+          ) : block.type === 'row' ? (
+            <div class="figure-row">
+              {block.figures.map((f) => (
+                <figure>
+                  <img src={f.src} data-full={fullSize(f.src)} alt={f.alt} loading="lazy" />
+                  <figcaption set:html={inline(f.caption)} />
                 </figure>
-              ),
-            )}
-          </div>
-        </section>
-      ))
-    }
-
-    {
-      project.videoEmbedUrl && (
-        <section class="section">
-          <h2 class="label">Demo</h2>
-          <div style="aspect-ratio:16/9;max-width:56rem">
-            <iframe src={project.videoEmbedUrl} title={`${project.title} demo`} style="width:100%;height:100%;border:0" loading="lazy" allowfullscreen />
-          </div>
-        </section>
-      )
-    }
-
-
-    <nav class="pager" aria-label="More projects">
-      {prev ? <a href={`/projects/${prev.slug}/`}><span class="meta">← Newer</span><span class="title">{prev.title}</span></a> : <span />}
-      {next ? <a class="next" href={`/projects/${next.slug}/`}><span class="meta">Older →</span><span class="title">{next.title}</span></a> : <span />}
-    </nav>
-  </div>
-  <ArticleLightbox />
-</BaseLayout>
+              ))}
+            </div>
+          ) : (
+            <figure class:list={{ plain: block.plain }}>
+              <img src={block.src} data-full={fullSize(block.src)} alt={block.alt} width={block.width || undefined} height={block.height || undefined} loading="lazy" />
+              <figcaption set:html={inline(block.caption)} />
+            </figure>
+          ),
+        )}
+      </section>
+    ))
+  }
+  {
+    project.videoEmbedUrl && (
+      <section>
+        <h2 id="demo">Demo</h2>
+        <div style="aspect-ratio:16/9">
+          <iframe src={project.videoEmbedUrl} title={`${project.title} demo`} style="width:100%;height:100%;border:0" loading="lazy" allowfullscreen />
+        </div>
+      </section>
+    )
+  }
+</ReadingLayout>

@@ -5,12 +5,12 @@ import { projects, coverOf } from '../../data/projects';
 import { site } from '../../data/site';
 import { renderOg, type OgCard } from '../../lib/og';
 
+const portrait = '/avatar.jpg';
+
 // One share image per page, generated at build time and served from /og/<page>.png.
 // BaseLayout points each page at its own; add a page here and it gets a card.
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await publishedPosts();
-  const day = shortDate;
-  const at = (path: string) => `${site.domain}${path}`;
   // "Title: subtitle" reads better as a big title with the second half underneath.
   const split = (title: string, fallback?: string) => {
     const i = title.indexOf(': ');
@@ -20,34 +20,23 @@ export const getStaticPaths: GetStaticPaths = async () => {
   };
   const firstStill = (gallery?: { type: string; src: string; caption?: string }[]) => gallery?.find((g) => g.type === 'image');
 
+  const postCover = (post: (typeof posts)[number]) => post.data.share ?? firstStill(post.data.gallery)?.src ?? portrait;
   const cards: Record<string, OgCard> = {
-    index: { kicker: site.location, title: site.name, subtitle: site.description, url: site.domain },
-    about: { kicker: 'About', title: site.name, subtitle: `${site.role} in ${site.location}.`, url: at('/about') },
-    projects: { kicker: 'Projects', title: 'Projects', subtitle: "Software I've written, mostly for HackUDC.", url: at('/projects') },
-    blog: { kicker: 'Blog', title: 'Blog', subtitle: 'Notes on events and software.', url: at('/blog') },
+    index: { title: site.name, subtitle: site.role, images: [portrait] },
+    about: { meta: 'About', title: site.name, subtitle: site.role, images: [portrait] },
+    projects: { title: 'Projects', subtitle: "Software I've written, mostly for HackUDC.", images: projects.slice(0, 2).map((p) => p.share ?? coverOf(p) ?? portrait) },
+    blog: { title: 'Blog', subtitle: 'Notes on events and software.', images: posts.slice(0, 2).map(postCover) },
   };
 
   for (const p of projects) {
-    cards[`projects/${p.slug}`] = {
-      kicker: 'Project',
-      meta: String(p.year),
-      title: p.title,
-      subtitle: p.description,
-      image: coverOf(p),
-      tags: p.tags,
-      url: at(`/projects/${p.slug}`),
-    };
+    cards[`projects/${p.slug}`] = { meta: String(p.year), title: p.title, subtitle: p.description, images: [p.share ?? coverOf(p) ?? portrait] };
   }
 
   for (const post of posts) {
-    const still = firstStill(post.data.gallery);
     cards[`blog/${post.id}`] = {
-      kicker: 'Blog',
-      meta: day(post.data.date),
+      meta: shortDate(post.data.date),
       ...split(post.data.title, post.data.description),
-      image: still?.src,
-      tags: post.data.tags,
-      url: at(`/blog/${post.id}`),
+      images: [postCover(post)],
     };
   }
 

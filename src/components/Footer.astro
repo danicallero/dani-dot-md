@@ -1,14 +1,38 @@
 ---
-import { site, links } from '../data/site';
+import { site, nav } from '../data/site';
+import Garden from './Garden.astro';
+import Icon from './Icon.astro';
+import SocialLinks from './SocialLinks.astro';
+
+interface Props {
+  /** This page's plain-markdown twin. */
+  markdown?: string;
+}
+const { markdown } = Astro.props;
 ---
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>© {new Date().getFullYear()} {site.name}</p>
-    <nav aria-label="Elsewhere">
-      <a href="https://links.danicallero.es" rel="noopener noreferrer" target="_blank">Links</a>
-      {links.slice(0, 2).map((l) => <a href={l.href} rel="noopener noreferrer" target="_blank">{l.label}</a>)}
-      <a href="/rss.xml">RSS</a>
+    <Garden />
+    <div class="footer-about">
+      <button class="wordmark" type="button">dani<span>.md</span></button>
+      <p id="now">{site.location}</p>
+      <SocialLinks />
+    </div>
+    <nav aria-label="Footer">
+      {nav.map((n) => <a href={n.href}>{n.label}</a>)}
     </nav>
+    <nav aria-label="Other formats">
+      {markdown && <a href={markdown}><Icon name="markdown" />Markdown</a>}
+      <a href="/rss.xml"><Icon name="rss" />RSS</a>
+      <a href="/daniel-callero-public-key.asc"><Icon name="key" />PGP key</a>
+    </nav>
+    <p class="copyright">© {new Date().getFullYear()} {site.name}</p>
   </div>
 </footer>
+
+<script>
+  import { setupFooter } from '../scripts/footer';
+
+  setupFooter();
+</script>

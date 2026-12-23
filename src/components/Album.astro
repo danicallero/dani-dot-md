@@ -1,0 +1,26 @@
+---
+import { album } from '../data/site';
+
+const SHOWN = 4;
+const srcOf = (name: string) => `/album/${name}.webp`;
+const rest = album.slice(SHOWN).map((p) => ({ ...p, src: srcOf(p.name) }));
+---
+
+<div class="album" data-rest={JSON.stringify(rest)}>
+  {
+    album.slice(0, SHOWN).map((p) => (
+      <figure>
+        <button type="button">
+          <img src={srcOf(p.name)} alt={p.alt} width="760" height="760" decoding="async" />
+        </button>
+        <figcaption>{p.caption}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<script>
+  import { setupAlbum } from '../scripts/album';
+
+  setupAlbum();
+</script>

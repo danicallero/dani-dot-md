@@ -1,0 +1,98 @@
+---
+import type { ComponentProps } from 'astro/types';
+import BaseLayout from './BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import ArticleLightbox from '../components/ArticleLightbox.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import ShareButton from '../components/ShareButton.astro';
+
+export interface Neighbour {
+  href: string;
+  title: string;
+  image?: string;
+}
+interface Props extends Omit<ComponentProps<typeof BaseLayout>, 'reading' | 'title'> {
+  title: string;
+  lead?: string;
+  parent: { href: string; label: string };
+  date: { text: string; datetime?: string };
+  time: string;
+  links?: { icon: IconName; text: string; href: string }[];
+  tags?: string[];
+  gallery?: ComponentProps<typeof Gallery>['items'];
+  /** Matches the thumbnail this page was opened from. */
+  transitionName: string;
+  toc: { id: string; label: string }[];
+  newer?: Neighbour;
+  older?: Neighbour;
+}
+
+const { title, lead, parent, date, time, links = [], tags = [], gallery = [], transitionName, toc, newer, older, ...base } = Astro.props;
+---
+
+<BaseLayout {...base} title={title} tags={tags} back={parent} reading>
+  <div class="container reading" data-article>
+    <header class="page-head">
+      <p class="facts">
+        <span><Icon name="calendar" /><time datetime={date.datetime}>{date.text}</time></span>
+        <span><Icon name="clock" />{time}</span>
+      </p>
+      <h1 class="display">{title}</h1>
+      {lead && <p class="page-lead">{lead}</p>}
+      {tags.length > 0 && <p class="tags">{tags.map((t, i) => <><span>{t}{i < tags.length - 1 && ','}</span>{' '}</>)}</p>}
+      <div class="buttons">
+        {links.map((l) => <a class="button" href={l.href} rel="noopener noreferrer" target="_blank"><Icon name={l.icon} />{l.text}</a>)}
+        <ShareButton />
+      </div>
+    </header>
+
+    {gallery.length > 0 && <Gallery items={gallery} variant="strip" standalone={false} transitionName={`entry-${transitionName}`} />}
+
+    <div class="reading-body">
+      {
+        toc.length > 2 && (
+          <nav class="toc" aria-label="On this page">
+            <ol>
+              {toc.map(({ id, label }) => (
+                <li>
+                  <a href={`#${id}`}>{label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <article class="article">
+        <div class="prose"><slot /></div>
+      </article>
+    </div>
+
+    {
+      (newer || older) && (
+        <nav class="pager" aria-label={`More ${parent.label.toLowerCase()}`}>
+          {[newer, older].map(
+            (entry, i) =>
+              entry && (
+                <a class:list={{ older: i === 1 }} href={entry.href}>
+                  {entry.image && <img src={entry.image} alt="" loading="lazy" decoding="async" />}
+                  <span>
+                    <span class="direction">{i === 0 ? '← Newer' : 'Older →'}</span>
+                    <span class="title">{entry.title}</span>
+                  </span>
+                </a>
+              ),
+          )}
+        </nav>
+      )
+    }
+  </div>
+  <ArticleLightbox />
+</BaseLayout>
+
+<script>
+  import { setupNotes } from '../scripts/notes';
+  import { setupReading } from '../scripts/reading';
+
+  setupNotes();
+  setupReading();
+</script>

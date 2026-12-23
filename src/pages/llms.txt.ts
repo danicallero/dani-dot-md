@@ -1,3 +1,4 @@
+import { textFile } from '../lib/text-file';
 import { publishedPosts } from '../lib/posts';
 import { projects } from '../data/projects';
 import { site } from '../data/site';
@@ -28,5 +29,5 @@ export async function GET() {
     '',
   ].join('\n');
 
-  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return textFile(body, 'text/plain');
 }

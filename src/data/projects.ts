@@ -26,10 +26,20 @@ export interface GalleryItem {
 }
 
 /** One piece of a project section, in reading order. Text supports [links](url) and `code`. */
+export interface Figure {
+  type: 'figure';
+  src: string;
+  alt: string;
+  caption: string;
+  plain?: boolean;
+}
+
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'figure'; src: string; alt: string; caption: string; plain?: boolean };
+  | Figure
+  /** Two tall pictures side by side. */
+  | { type: 'row'; figures: Figure[] };
 
 /** A labelled part of the page, laid out like Overview and Details. */
 export interface Section {
@@ -50,6 +60,8 @@ export interface Project {
   url?: string;
   videoEmbedUrl?: string;
   gallery?: GalleryItem[];
+  /** Picture for the share image, when the cover doesn't survive the crop. */
+  share?: string;
   year: number;
   featured?: boolean;
 }
@@ -58,283 +70,477 @@ export const projects: Project[] = [
   {
     "slug": "hackos",
     "title": "hackOS",
-    "description": "The platform HackUDC runs on: applications, check-in, offline scanners, judging, the help desk, the sponsors and the venue screens on one database, instead of six separate tools.",
-    "longDescription": "hackOS is the platform HackUDC runs on. Applications, check-in, meals, projects, judging rooms, mentors, sponsors, announcements and the screens around the venue all share one database. Before, they were separate tools that shared nothing.\n\nI started it on July 3rd and it's public, under the AGPL. The app is on the [App Store](https://apps.apple.com/app/id6790912214) and on [Google Play](https://play.google.com/store/apps/details?id=com.hackudc.os). As I write this, on December 23rd, it has 5,870 commits, 1,506 merged pull requests and about 550,000 lines of TypeScript. What it does on event day is in the [talk I gave at CoruñaWTF](/blog/organizing-an-event-for-600-people). This page is about why it exists, how it's put together and what it's built to withstand.",
+    "description": "The platform we'll run HackUDC 2027 on. It replaces the six tools we used last time.",
+    "longDescription": "On the Sunday of HackUDC 2026, more than 120 teams had to present their projects in 12 rooms. What told them when and where was [FastTrack](/projects/fasttrack). Jorge Teixeira had started it a few weeks before, and I made the queue in about three nights, during the event itself. Its last big commit was from 7:12 that same morning. I spent the judging staring at the dashboard, checking every few minutes that it was still alive.^[The whole story of that weekend is in [this post](/blog/behind-the-scenes-hackudc-2026).]\n\nhackOS is what came after. It was going to be a better FastTrack and it got a bit out of hand. Now you also use it to apply, to get in, to have lunch, to upload your project and to ask for help. It's a web app and a mobile app, and HackUDC 2027, from February 26th to 28th, will be the first event we run on it.^[We were 437 participants in 2026, and we want to get to 500.] So nothing you're about to read has been through a real weekend yet.\n\nThe code is public, under the AGPL,^[The code, but not the drawings, the mascots and the logos. Those belong to GPUL, as part of the HackUDC brand.] and you can get the app on the [App Store](https://apps.apple.com/app/id6790912214) and on [Google Play](https://play.google.com/store/apps/details?id=com.hackudc.os).",
     "highlights": [
-      "Three apps and one database: a Fastify API with 30 modules, a Next.js web app and an Expo mobile app, all on Postgres",
-      "Raw SQL and no ORM. Migrations are checksummed, so one that has been applied can never be edited",
-      "Realtime through server-sent events over Valkey, plus a shared cache so a crowd of screens costs one query",
-      "Scanners keep an encrypted roster and a durable queue of scans, and the server confirms every one",
-      "A judging queue with explicit stages, where a team can never be called into two rooms at once",
-      "A help desk: a team asks, the people who can help are notified and one of them claims it",
-      "A portal where each company books its talk, lists its merchandising and writes its challenge",
-      "Permissions by capability, not by role",
-      "One edition per year: closed ones become read-only, and people keep their account",
-      "A documented design system tied to HackUDC's identity: one theme file holds the palette and fonts, so next year's edition is a theme change and not a restyle of every page",
-      "Apple and Google Wallet passes, and Live Activities on the lock screen",
-      "Live screens at the venue: which team goes to each door, and the commits and pull requests of every project",
-      "Spanish, Galician and English throughout",
-      "Data export and deletion, and a queryable audit trail"
+      "Web, iOS and Android",
+      "In Spanish, Galician and English",
+      "Queues that know when a team is busy in another room",
+      "Tickets in Apple Wallet and Google Wallet",
+      "Scanners that work without wifi",
+      "Project submissions, gallery and winners",
+      "Help desk, sponsor portal and TVs"
     ],
     "sections": [
       {
-        "label": "Why it exists",
+        "label": "What went wrong",
         "blocks": [
           {
-            "type": "figure",
-            "src": "/projects/hackudc-app/media/scanner.webp",
-            "alt": "The check-in app from HackUDC 2026: a phone camera view with a yellow frame around the QR code being scanned.",
-            "caption": "The check-in app from HackUDC 2026, which hackOS replaces",
-            "plain": true
+            "type": "p",
+            "text": "FastTrack held up that Sunday, and more than 120 projects got judged with it. For something made in about three nights, with no load test and barely any sleep, I'm still proud of it. But there's only so much you can do in three nights, and when it was over the judges told us what had gone wrong. If a team forgot to come up, there was no way to put it back in the queue. If someone pressed the button twice, it could call a different team. If there were several judges in a room, the first one to open the form won, and the others were locked out or wrote over each other without knowing.^[Each participant's tab also asked for its position every four seconds. In the rush before the deadline, that slowed down the judges' screen.]"
           },
           {
             "type": "p",
-            "text": "At HackUDC 2026, two of the tools the event ran on were mine. I built the [staff app](/projects/hackudc-app), for check-ins, meals and attendance, on top of the registration backend that already existed. And during the event itself I locked myself away and wrote [FastTrack](/projects/fasttrack), the judging queue, in about three nights. It held up, and at one point I was staring at its dashboard every few minutes to check it was still alive. The full story is in [the post I wrote about that edition](/blog/behind-the-scenes-hackudc-2026)."
+            "text": "And the hardest part, which was not calling a team that was already in another room, it did terribly. That's not something you get right at five in the morning."
           },
           {
             "type": "p",
-            "text": "Around them there were three more: a spreadsheet with the run of show, Directus for the public schedule, the challenges and the sponsors, and Grafana for the numbers. Five tools and five logins, with Devpost on top of that for the projects, and none of them knew about the others, so a lot of the same data ended up duplicated between their databases."
+            "text": "It was also only one of six tools. The run of show was in a spreadsheet, the schedule and the sponsors were in Directus, the projects on Devpost and the numbers in Grafana, and for check-ins and meals the staff had [an app](/projects/hackudc-app) that I'd worked on too. The schedule and the challenges had to be typed in more than one place."
           },
           {
             "type": "figure",
             "src": "/projects/hackos/media/tools-to-platform.webp",
-            "alt": "Diagram. On the left, the tools the 2026 edition ran on: Google Sheets, Directus, FastTrack, a staff app, Grafana and Devpost. On the right, one box with what replaced each of them: schedule and run of show, public pages screens and sponsors, queue rooms and judging, scanners that work offline, live statistics, and projects built in.",
-            "caption": "What each of the tools became"
+            "alt": "Diagram. On the left, the tools from 2026: Google Sheets, Directus, FastTrack, a staff app, Grafana and Devpost. On the right, the part of hackOS that replaces each one.",
+            "caption": "The tools we had in 2026 and what replaces each one"
           },
           {
             "type": "p",
-            "text": "hackOS is what came next: one database and one login, so every piece of data lives in one place."
+            "text": "When I explained this at CoruñaWTF, the slide with all the logins had an exploding head on it.^[[The talk](/blog/organizing-an-event-for-600-people), with the slides.] For the launch film we went with an avalanche of hexagons falling on a spreadsheet, which is more or less the same idea."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/spreadsheet.webp",
+            "alt": "A pile of coloured hexagons on top of a spreadsheet full of errors.",
+            "caption": "A frame from the launch film"
           }
         ]
       },
       {
-        "label": "What it does",
+        "label": "A whiteboard",
         "blocks": [
           {
             "type": "p",
-            "text": "Everyone in the building uses a different part of it."
+            "text": "The event ended on a Sunday. On Monday I'd already created a repo for hackOS, and on Thursday we were in front of a whiteboard, writing down everything it should do."
           },
           {
             "type": "figure",
-            "src": "/projects/hackos/media/now-live-activity.webp",
-            "alt": "An iPhone lock screen with a card for the Ocean prize: the team was called 11 seconds ago and has to go to the Main hall.",
-            "caption": "The lock screen when a team is called",
-            "plain": true
+            "src": "/projects/hackos/media/whiteboard.webp",
+            "alt": "A whiteboard titled HackOS with three lists in Spanish, in red: a sponsor portal, tickets, entries and exits, meals, turns for the teams, a judges' panel, TVs and a mentor portal. In a corner, a drawing of a grapefruit that says I'm a grapefruit.",
+            "caption": "March 5th, 2026. The grapefruit is not a feature"
           },
           {
             "type": "p",
-            "text": "**Participants.** Once you get a place, hackOS walks you through what's missing: your profile, what you eat, which meals and activities you'll come to. Then you get your ticket, which goes in Apple or Google Wallet. During the event the app has the schedule, your project and your place in the judging queue, and when it's your turn the lock screen tells you which door to go to."
+            "text": "Most of what's on it exists now. The last line of the middle column says \"mentors: I'm on my way\", and today that's a button in the help desk, with those same words. The first line of that column says \"import Devpost\", and we'll get to that one."
           },
           {
             "type": "p",
-            "text": "**Judges.** They see who is presenting, who is at the door and how long they have left, and they score right there. They can practise before the event too, in a demo with invented teams that runs entirely in the browser and never touches real data."
-          },
-          {
-            "type": "p",
-            "text": "**Organisers.** An application is reviewed on one screen, with the CV on one side and the answers and your score on the other. Decisions go out in waves, there's a waitlist behind them, and people who applied twice are flagged before they take two places."
+            "text": "Victor, Siyuan and Paula, from GPUL, helped me think through the first version of the database.^[Paula is also the best first woman president GPUL has ever had.] There was a sponsor, with a challenge, with its rooms and its queue. In the end it went a very long way from there. The database has 139 tables now."
           },
           {
             "type": "figure",
-            "src": "/projects/hackos/media/now-review.webp",
-            "alt": "The review of an application: the CV on the left, the answers on the right and a small panel to score it from 0 to 5 and take notes.",
-            "caption": "Reviewing an application",
-            "plain": true
-          },
-          {
-            "type": "p",
-            "text": "**Mentors.** A team that gets stuck asks for help from the app: what it's about and which table they're at. The mentors, sponsors and staff who know about that get a notification, one of them claims it, and the team sees that someone is on the way."
-          },
-          {
-            "type": "figure",
-            "src": "/projects/hackos/media/now-help-desk.webp",
-            "alt": "The help desk on the web: three open requests on the left, and the details of the first one, from table 14, with a button to claim it.",
-            "caption": "The help desk, with three teams waiting",
-            "plain": true
-          },
-          {
-            "type": "p",
-            "text": "**Sponsors.** Each company has its own portal. It picks a free hour for its talk, lists the merchandising it's bringing, writes its challenge and sees what it still has to fill in. Earlier versions are kept, so a bad edit can be undone."
-          },
-          {
-            "type": "figure",
-            "src": "/projects/hackos/media/now-companies.webp",
-            "alt": "The page of a company called Kelpworks in the company portal, with its to-do list, its talks, its members and its details.",
-            "caption": "The company portal. The first block is what's still missing",
-            "plain": true
-          },
-          {
-            "type": "p",
-            "text": "**The walls.** While judging is on, the TVs say which teams should be at each door and who goes next. The rest of the weekend they show the countdown, the schedule, the commits and pull requests of every project and a graph of who has met whom."
-          },
-          {
-            "type": "figure",
-            "src": "/projects/hackos/media/now-tv-rooms.webp",
-            "alt": "A venue screen during judging, with six rooms. Each one shows its prize, the teams that should be at the door and the team that goes next.",
-            "caption": "A venue screen while judging is on"
+            "src": "/projects/hackos/media/whiteboard-queue.webp",
+            "alt": "The same whiteboard covered in boxes and arrows. In blue, the sponsor, the challenge, its rooms, the project and the review. In red, notes about how to keep the queue in memory.",
+            "caption": "The same whiteboard, a while later. In blue, the database"
           }
         ]
       },
       {
-        "label": "Plan first",
+        "label": "This time for real",
         "blocks": [
           {
             "type": "p",
-            "text": "Before the first line of code there was a `plan/` folder. HackUDC had four editions behind it, and the team had written postmortems of them. We had also asked the sponsors who used FastTrack in the last edition for their feedback. So we already knew, at least, what a system for our event needed to do."
+            "text": "That first attempt lasted a month. The repos had names like `hackos-monorepo-ahorasi`, and \"ahora sí\" is Spanish for \"this time for real\". It wasn't. In May I started again, in Go, and in June I stopped again. Today's hackOS is all TypeScript. Its first commit is from July 3rd at 21:50, and it says \"bring in all planning/misc from previos attempts\", typo included."
           },
           {
             "type": "p",
-            "text": "It holds 74 user stories, numbered H1 to H75 (H6 was retired), up from 59 in early November. They're the source of truth: if another doc disagrees with a story, the story wins. Next to them is a short list of rules that aren't up for debate:"
+            "text": "What survived from the other attempts was the plan. We'd turned what the judges told us into user stories. There are 74 now, and most commits say which one they're for. One line in the first version of that plan said: \"The queue block is non-negotiable. FastTrack must improve; the rest is optional.\" The rest is most of the app by now."
           },
           {
-            "type": "list",
-            "items": [
-              "Permissions come from capabilities, not roles. A judge who is also competing doesn't switch accounts.",
-              "A no-show is a human decision. Nothing expels a team silently.",
-              "A team is never called into two rooms at once if it shares a member.",
-              "Scanners survive bad wifi: a local queue, and retries that are safe to repeat."
+            "type": "p",
+            "text": "By the second day there was a first version of the login, the queue, the applications and the notifications. The mobile app started on July 14th and got to the App Store on September 8th. Since July 3rd there have only been 18 days without a commit.^[The day of the week with the most commits is Sunday. And 296 of them are from between midnight and one in the morning.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/app-web.webp",
+            "alt": "Several screens of the web app: the project gallery, the calendar, the people list, roles, statistics, a project, the company portal and the judging screen.",
+            "caption": "Some screens of the web app. All the names are made up^[By the way, the lovely crab and the lovely shrimp come from [the HackUDC 2027 website](/projects/hackudc-2027). They're by Nuria, our amazing designer and the hand behind the original drawings.]"
+          }
+        ]
+      },
+      {
+        "label": "Getting a place",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Let's say you want to come. You fill in a form on the web with what you study, what you'd like to build, your T-shirt size and what you can't eat."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/apply.webp",
+            "alt": "The application form on the web, with questions about the person, a button to upload a CV, the T-shirt size and dietary restrictions.",
+            "caption": "The form, with made-up answers"
+          },
+          {
+            "type": "p",
+            "text": "When you send it, you get Emilia on a pirate ship. Emilia is a seagull, one of the mascots of this edition, and she's all over the web app. If you open a page that doesn't exist, she's the one who's lost, and if nobody needs help she's asleep in the help desk."
+          },
+          {
+            "type": "p",
+            "text": "On our side, we read each application with the CV next to it and score it from 0 to 5. hackOS warns us when it looks like the same person has applied twice. What we decide stays with us until we send it, so nobody finds out by accident. There's also a waitlist."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/application-review.webp",
+            "alt": "The CV of an applicant on the left, the panel to score it from 0 to 5 below, and the answers on the right.",
+            "caption": "Reviewing an application"
+          },
+          {
+            "type": "p",
+            "text": "If you get a place, we send you an email, and you confirm on the web before a deadline."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/confirm-place.webp",
+            "alt": "The page of an accepted application. Emilia has a present next to her, and there are two buttons, one to confirm the place and one to decline it.",
+            "caption": "You have until the deadline to say if you're coming"
+          },
+          {
+            "type": "p",
+            "text": "When you confirm, your ticket shows up right there, and you can add it to Apple Wallet or Google Wallet.^[Getting GPUL into the Apple Developer Program took weeks of calls. That story is in [the 2026 post](/blog/behind-the-scenes-hackudc-2026) too.]"
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/emilia-ship.webp",
+                "alt": "Emilia, a seagull with a pirate hat, on a small ship with the HackUDC flag.",
+                "caption": "When you apply"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/place-confirmed.webp",
+                "alt": "The page after confirming a place, on a phone, with the buttons for Apple Wallet and Google Wallet and a QR code.",
+                "caption": "When you confirm"
+              }
             ]
           },
           {
-            "type": "figure",
-            "src": "/projects/hackos/media/now-roles.webp",
-            "alt": "The page of the Applications Lead role: every capability in a list, each one with Deny, Inherit and Allow buttons, and a note of which other roles already allow it.",
-            "caption": "Roles in hackOS: for every capability, allow, deny or inherit",
-            "plain": true
+            "type": "p",
+            "text": "That's also when you can log in to the mobile app. The first time, it shows you the food details the kitchen is going to use, so you can tell us if something has changed, and it asks what you want to be notified about."
           },
           {
-            "type": "p",
-            "text": "The original plan only covered what an MVP needed, and it was blunt about its priorities: \"The queue block is non-negotiable. FastTrack must improve; the rest is optional.\" Identity and permissions came first, then the queue and judging, and the mobile app last. That MVP came together fast. Making it easy to use, feature-rich and full of small quality-of-life details has been the long journey, and it isn't over."
-          },
-          {
-            "type": "p",
-            "text": "Every commit names the story it implements, like `feat(queue): call_next transition (H29, H30)`. All 75 numbers show up in the history."
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/first-open-diet.webp",
+                "alt": "The mobile app asking to check the food details, with gluten and lactose as intolerances.",
+                "caption": "What the kitchen will go by"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/first-open-notifications.webp",
+                "alt": "The mobile app with switches for announcements, activity reminders and challenges.",
+                "caption": "What you want to hear about"
+              }
+            ]
           }
         ]
       },
       {
-        "label": "How it works",
+        "label": "The weekend",
         "blocks": [
           {
             "type": "p",
-            "text": "From the outside, hackOS is two apps and a lot of screens. People use a web app and a mobile app, and the TVs on the venue walls are just the web app on a big display. Behind them there's one API that owns every rule, and a worker that does the slow jobs in the background: sending email, publishing scheduled announcements, keeping the judging queues moving and syncing Wallet passes."
+            "text": "At the door we scan your ticket and give you an NFC wristband, and from then on the wristband is what we scan. The scanner is in the same app everyone has, so volunteers use their own phones."
           },
           {
             "type": "p",
-            "text": "Underneath, Postgres remembers everything that matters. Valkey is fast and disposable: it carries the realtime nudges, a shared cache and the clock that wakes the worker up. MinIO keeps the files. The API and the worker are the same code started in two modes, so the code that queues a job and the code that runs it can't drift apart."
+            "text": "At lunch it shows what you can't eat and whether you've already had lunch. If you have, it doesn't say no. The first version of that user story had the message written in it, something like \"careful, this person has already eaten X times, do you let them have seconds?\", and it still works like that. Whoever is serving decides."
           },
           {
             "type": "figure",
-            "src": "/projects/hackos/media/architecture.webp",
-            "alt": "Diagram of the system in three layers. On top, the web app and the mobile app. In the middle, the API and the worker. At the bottom, inside a private network, Postgres as the only source of truth, Valkey for realtime nudges and the job clock, and MinIO for files.",
-            "caption": "The whole system. The dark box is the source of truth"
+            "src": "/projects/hackos/media/app-staff.webp",
+            "alt": "Three iPhones with the scanner: the door, with 431 people checked in, a confirmed lunch for someone with gluten and lactose intolerance, and the lunch counter.",
+            "caption": "The scanner, at the door and at lunch"
           },
           {
             "type": "p",
-            "text": "Postgres and Valkey can't be reached from outside at all, and of MinIO only the folder with the sponsor logos is public. Everything people upload, like application files, CVs and profile photos, goes in and out through the API, never through a link to the storage. A link to a file works for whoever holds it, and it keeps working. When the API serves the file instead, it checks who is asking on every request, so a copied link is worthless to anyone else, and a change takes effect right away: someone stops sharing their CV and it stops being served, someone deletes their account and their files are deleted with it. The owner's id is part of the key of each of those files, so the API can tell whose it is just from the key."
+            "text": "The schedule is on the web, on the TVs and on your phone, where you can turn on a reminder for the things you want to go to."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/schedule.webp",
+            "alt": "The calendar on the web, the schedule on a phone and a workshop with its reminder turned on. Emilia is asleep next to an alarm clock.",
+            "caption": "The schedule, with a reminder for a workshop"
           },
           {
             "type": "p",
-            "text": "One deployment serves one hackathon, year after year. Each edition has its own companies, projects, queues, tickets and schedule. When it closes it becomes read-only, and a trigger in the database makes sure of it, but its projects stay public and people keep their account for the next one. A different hackathon is a completely separate copy of the stack, with its own database and secrets."
+            "text": "If you get stuck, you can ask for help from the app. You explain the problem and say which table you're at. The mentors who are in the building and know about that topic get a notification, and when one of them presses \"I'm on my way\", you can see who's coming."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/help-request.webp",
+            "alt": "Three open help requests on the web, and one of them on the phone of the person who sent it.",
+            "caption": "A help request, on the web and on the phone"
+          },
+          {
+            "type": "p",
+            "text": "We control all the TVs from one page. They can show the rooms, the schedule, the sponsors, the wifi password or the commits of each project.^[And in Spanish, Galician or English. The language changes on all of them at once.] There's also a graph of who has met whom, made by [migueldeoleiros](https://github.com/migueldeoleiros). It grows when people scan each other's badges to save their contacts, and you're only in it if you share your profile."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/tv-control.webp",
+            "alt": "The page that controls the TVs, next to a TV with commits, a graph of people, the most active projects and the schedule.",
+            "caption": "Choosing what the TVs show"
+          },
+          {
+            "type": "p",
+            "text": "Everything we scan adds up to an estimate of how long each person was there. Students need that to justify their ECTS credits, so if you've been there for enough hours you can download a certificate, and anyone can check that it's real."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/contacts.webp",
+                "alt": "The contacts screen of the app with two people saved, and Emilia waving from a train.",
+                "caption": "The people you meet"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/certificate.webp",
+                "alt": "A certificate of attendance from GPUL, and Emilia with a graduation cap holding a diploma.",
+                "caption": "The certificate, with a made-up name"
+              }
+            ]
           }
         ]
       },
       {
-        "label": "Built to hold up",
+        "label": "If the wifi dies",
         "blocks": [
           {
             "type": "p",
-            "text": "An event has a few moments where everything happens at once: registration opens, doors open, judging starts. These are the ideas the rest is built around."
+            "text": "The wifi can go down in the middle of lunch, and we can't leave hundreds of people standing there until it's back. So the scanner works like someone with a notebook. It writes every meal down on the phone first, with a number, and then it tries to tell the server."
           },
           {
             "type": "p",
-            "text": "**One source of truth.** What has to survive is Postgres, plus the files people uploaded. Valkey runs with persistence switched off on purpose: if it dies, the screens ask the database for fresh data and nothing is lost. Even the queue of emails waiting to go out is just rows in Postgres, with their status, attempts and next try. Valkey only supplies the clock, and a cache that is allowed to vanish."
-          },
-          {
-            "type": "p",
-            "text": "**Exactly one winner.** Two staff members press \"call next\" at the same moment. Only one of them gets the team. Every state change locks the rows it touches, so one transition wins and the other is told no. Some rules aren't even checked in code: the schema makes them impossible, like a project having two queue entries for the same challenge."
+            "text": "If the server doesn't answer,^[It can also be the server that goes down. For the phone it's the same.] the phone keeps the note and tries again later with the same number. That way, if the server had heard it the first time and it was the answer that got lost, it can tell that it's the same lunch and doesn't count it twice."
           },
           {
             "type": "figure",
-            "src": "/projects/hackos/media/judging-queue.webp",
-            "alt": "State diagram of the judging queue: a team goes from Waiting to Called to In the room to Presenting to Completed. It can be sent back from Called to Waiting, and taken out of the room back to Called. Disqualification is a person's decision.",
-            "caption": "A team's path through judging. A person decides no-shows, never a timer"
+            "src": "/blog/organizing-an-event-for-600-people/media/talk-wifi-slide.webp",
+            "alt": "Dani on a stage next to a slide that asks what happens if the wifi goes down, with a diagram of three scanners and a server.",
+            "caption": "Explaining it at CoruñaWTF, in Spanish"
           },
           {
             "type": "figure",
-            "src": "/projects/hackos/media/now-scan-offline.webp",
-            "alt": "The meal scanner on an iPhone after scanning a badge without a connection: the card says Saved on this device, and the sync button shows one scan pending.",
-            "caption": "A scan with no connection: saved on the device, and one pending at the top",
-            "plain": true
+            "src": "/projects/hackos/media/offline.webp",
+            "alt": "Two iPhones with the lunch scanner. One says the scan is saved on this device and the other says it's confirmed.",
+            "caption": "A lunch saved on the phone, and one the server has confirmed"
           },
           {
             "type": "p",
-            "text": "**Retries are safe.** Scanners keep working without a connection. A meal, an activity or someone walking through the door is saved on the device first, with an id of its own, and only then sent. It counts as done when the server confirms it has saved it. If the server doesn't answer, the scanner keeps the scan and tries again with the same id, and the server recognises the retry and returns the answer it already stored instead of counting it twice. If the server answers with an error (the record now conflicts with newer data, say), the operator sees why and can fix it. Check-in works the other way round: it goes straight to the server, and it only waits on the device if there's no answer."
-          },
-          {
-            "type": "p",
-            "text": "That id is an idempotency key, and it's on every mutation that matters, not only on scans. The server claims the key before it does the work, and the change, its audit entry and any outgoing notifications are committed in one transaction."
+            "text": "Sometimes the server does answer, and the answer is no, because something has changed in the meantime. Then the volunteer can usually see why, and fix it."
           },
           {
             "type": "figure",
             "src": "/projects/hackos/media/scan-journey.webp",
-            "alt": "Flow diagram of a scan: it is made, saved on the device with its own id, then sent to the server with the id as a key. The server either acknowledges it, does not answer so the device retries with the same id, or rejects it and the operator sees the reason.",
-            "caption": "The journey of a scan"
+            "alt": "Flow diagram of a scan: it's saved on the device, sent to the server with its id, and then confirmed, sent again or rejected with a reason.",
+            "caption": "What happens to a scan"
+          }
+        ]
+      },
+      {
+        "label": "The queue",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "This is the part we had to get right this time. A team can enter several challenges, each challenge has its own queue, and the rooms all run at the same time. So the team you want to call may be presenting two doors down."
           },
           {
             "type": "p",
-            "text": "**A nudge, not the data.** The venue screens never get data pushed at them. They get a nudge, a tiny \"the queue changed\" message, and then they ask for the new state themselves. When a hundred screens ask at once, only one of them actually queries Postgres. Every change throws away the cached copy of that data, which lives in Valkey and is shared by all the API instances, so the first request to arrive rebuilds it and the rest wait a moment and read the result. The nudge only goes out after the change has been committed, and it carries a counter per topic, so a screen that reconnects can tell it missed something and refetch everything."
+            "text": "Now nobody has to go looking for the next team. When there's space outside a room, hackOS takes the first team in that queue whose members are all free. If you're first but someone on your team is still in another room, it calls the next one, and you're still first when they come out.^[The judges and the staff can also call a specific team by hand.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/rooms.webp",
+            "alt": "The judging desk of one room, next to a TV with the teams that have to be at the door of six rooms.",
+            "caption": "What the judges of a room see, and what the TVs show"
           },
           {
             "type": "p",
-            "text": "That only applies to what a whole group of people sees the same: the walls, the schedule, the sponsors. The cached copy is dropped before the nudge goes out, so a screen that reacts to it can't read the old one, and the live queue's copy also expires by itself after two seconds, as a backstop. Your own place in the queue is never cached."
+            "text": "In FastTrack, calling a team meant it was presenting, and the timer started by itself. Now you go to the door first, then the judges bring you in, and the timer starts when you do. You can also go back a step, if the demo breaks or you came in too early."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/judging-queue.webp",
+            "alt": "State diagram of the judging queue: Waiting, Called, In the room, Presenting and Completed, with the ways to go back.",
+            "caption": "The states a team goes through"
+          },
+          {
+            "type": "p",
+            "text": "On your phone you can see your position and roughly how long is left. When it's your turn, the room appears on the TVs and on your lock screen.^[On the iPhone it's a Live Activity, so you also get it in the Dynamic Island.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/my-turn.webp",
+            "alt": "Three iPhones: a lock screen with the team in fourth position and 19 minutes left, the queue in the app telling them to go to the door, and a lock screen with the name of the room.",
+            "caption": "Waiting, and being called"
+          },
+          {
+            "type": "p",
+            "text": "All the judges in a room fill in the same form at the same time and see what the others are writing. If a score goes from 7 to 9, it says who changed it and when. There's a demo with made-up teams too, so they can try it before the event."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/judging-desk.webp",
+            "alt": "The team in the room, a timer with 48 seconds, the four members and the scoring form.",
+            "caption": "The form the judges fill in"
+          },
+          {
+            "type": "p",
+            "text": "And if a team doesn't show up, hackOS tells us how long ago it was called, but it doesn't remove it. A person has to decide that. It's never too late to put a team back in, either."
+          }
+        ]
+      },
+      {
+        "label": "Import Devpost",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "That line on the whiteboard was one of the first things I wrote. The commit is from 3:25 in the morning, the first night. On October 13th we threw it away and decided to handle the projects ourselves."
+          },
+          {
+            "type": "p",
+            "text": "It's much easier to use than Devpost, and we control the data ourselves. You only need a name to start a project. After that the whole team can edit it until you submit it, with the text, the images, the video and the challenges you want to enter."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/project-create.webp",
+                "alt": "The panel to create a project, with one field for the name.",
+                "caption": "You only need a name"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackos/media/winner.webp",
+                "alt": "The page of a project in the mobile app, marked as the winner of a challenge.",
+                "caption": "A project that won"
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/project-draft.webp",
+            "alt": "The form to edit a project, next to the project page, with 1 of 2 required answers done.",
+            "caption": "A project that is still a draft"
+          },
+          {
+            "type": "p",
+            "text": "Then there's a public gallery with everyone's projects. We choose the winners on the page of each challenge, and nobody else can see them until we publish them, so the closing ceremony doesn't get spoiled. The projects stay there after the event, and you keep your account for the next edition."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/gallery.webp",
+            "alt": "The gallery with twelve made-up projects, and Emilia holding a trophy.",
+            "caption": "The project gallery, with made-up projects"
+          }
+        ]
+      },
+      {
+        "label": "Sponsors, numbers and permissions",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Each company has a portal where it picks a time for its talk, writes its challenge and lists the merch it's going to bring, and where it can see what's still missing."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/companies.webp",
+            "alt": "The portal of a made-up company, with its logo, its workshop and a message that says everything is done.",
+            "caption": "The company portal, with a made-up sponsor"
+          },
+          {
+            "type": "p",
+            "text": "The numbers that used to be in Grafana are in hackOS too. Before the event we look at the applications, the confirmations and the T-shirt sizes, and during the weekend at how many people are inside and how many meals we've served."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/stats.webp",
+            "alt": "The statistics page, with 642 applications, 486 confirmed people and four charts.",
+            "caption": "Before the event"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/during.webp",
+            "alt": "The statistics during the event, with 431 people checked in, 2,119 meals served and a chart by hour.",
+            "caption": "And during it"
+          },
+          {
+            "type": "p",
+            "text": "What each person sees depends on their permissions, and one account can have several roles. A judge can also take part in the event, for example, and doesn't need a second account."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/permissions.webp",
+            "alt": "The list of people, and the page of a role with each permission set to deny, inherit or allow.",
+            "caption": "The people and what a role can do"
+          }
+        ]
+      },
+      {
+        "label": "What's underneath",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Fastify for the API, Next.js for the web and Expo for the mobile app. The data is in Postgres, and the SQL is written by hand, without an ORM. Valkey takes care of realtime and caching, and MinIO stores the files."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/architecture.webp",
+            "alt": "Diagram of the system: the web and mobile apps, the API and the worker, and below them Postgres, Valkey and MinIO.",
+            "caption": "The whole system"
+          },
+          {
+            "type": "p",
+            "text": "FastTrack could call a different team if you pressed twice, so here only one thing can happen at a time. Before it calls a team, hackOS locks the rows it's going to change, and anyone else who wants them has to wait. When it's done it tells the screens that the queue has changed, without saying how, and each screen asks for its part. All the TVs share the same copy, so having twenty costs about the same as having one. Your own position is never a copy."
           },
           {
             "type": "figure",
             "src": "/projects/hackos/media/button-to-screen.webp",
-            "alt": "Five steps from a button to a screen. Staff press call next. One database transaction locks the rows and writes the change, the audit entry and the emails. It commits. Valkey drops the cached copy and nudges every API instance. The first request reads Postgres and everyone else reads the new copy.",
-            "caption": "From a button to a screen"
+            "alt": "Five steps: there is space at a door, the next team is called in one database transaction, it commits, the screens are told that something has changed, and they ask for the new data.",
+            "caption": "From a free space to your phone"
           },
           {
             "type": "p",
-            "text": "**The staff always get through.** When doors open, hundreds of participants have the app in their hands while a handful of staff are trying to check people in. Requests are sorted into four lanes before they reach any route: the queue, check-in and the scanners first, then judging, companies, projects and applications, then the public pages and the screens, then everything else. A quarter of the slots is reserved for the first two lanes, and when it's really crowded it's the other two that get a polite \"try again\"."
-          },
-          {
-            "type": "p",
-            "text": "**One Postgres, on purpose.** I kept a single Postgres primary as the deliberate bottleneck, because it keeps correctness simple, and the stateless API and worker are where the scaling happens. The connection budget fits in one line: an API pool of 24, a worker pool of 24 and 12 spare connections come to 60, under Postgres's default limit of 100."
+            "text": "Some requests also go before others. If everyone opens the schedule when the doors open, the check-in and the scanners have priority. And the CVs always go through the API, which checks who's asking every time. If you stop sharing your profile, the companies that scanned you can't open the CV in it anymore, even if they kept the link."
           }
         ]
       },
       {
-        "label": "How it's written",
+        "label": "What it has cost",
         "blocks": [
           {
             "type": "p",
-            "text": "Tests run against a real Postgres and a real Valkey, not mocks, and there are 1,098 test files. The docs travel with the code, in the same commit as the change they describe."
+            "text": "A Wallet ticket is supposed to change by itself when we change something. Ours didn't. On July 14th I found three reasons at once, fixed the three, and it still didn't work. 24 minutes later there was a fourth fix. The address inside the ticket had a `/v1` too many, so the phones had been asking for `/v1/v1`, and none of them had ever managed to sign up for the updates.^[There's more about how those tickets work in [the pkpassBuilder page](/projects/pkpassbuilder).]"
           },
           {
             "type": "p",
-            "text": "I write it together with coding agents, Claude Code and Codex, and the repo is set up for them. `AGENTS.md` tells an agent what to read before it touches anything, and `CLAUDE.md` holds the rules above."
+            "text": "On November 10th, an update left our test server down until someone restarted it by hand. The script switched off the version that worked before checking that the new one could start. Now, if the new one doesn't start, it puts the old one back."
           },
           {
             "type": "p",
-            "text": "There's also a file of lessons: when I correct a coding agent and the same thing could happen again, it goes in there. It has 64 so far, and 19 of them have become permanent rules of the repo. I started keeping it after [Christian Palou and Xoel López](https://luma.com/olu663lb) explained the idea in their talk at Shipaton A Coruña."
+            "text": "I write hackOS with coding agents, Claude Code and Codex. The repo has an `AGENTS.md` with what they have to read before they change anything, and I write down the mistakes I've had to correct, so they don't make them again.^[The idea is from [a talk by Christian Palou and Xoel López](https://luma.com/olu663lb) at Shipaton A Coruña.]"
           },
           {
             "type": "p",
-            "text": "The interface is documented in the same spirit. The [design system](https://os.hackudc.com/design-system) is part of the web app and anyone can read it: a page for every component, with live examples, when to use it and when not to. The agents read it from the terminal before they touch a screen."
+            "text": "That month I also went to an offsite with some of the GPUL volunteers at Anceu Coliving.^[I wrote about it [on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7515500225038270464/).] I had an extra Claude Max 20x subscription there, and other people's Android phones to test the app on, because I don't have one. On October 11th alone there were 170 commits."
           },
-          {
-            "type": "figure",
-            "src": "/projects/hackos/media/now-design-system.webp",
-            "alt": "The Button page of the design system: the list of components on the left and, for each kind of button, a live example and when to use it.",
-            "caption": "The design system's page about buttons",
-            "plain": true
-          }
-        ]
-      },
-      {
-        "label": "How it went",
-        "blocks": [
           {
             "type": "figure",
             "src": "/projects/hackos/media/commits-per-week.webp",
@@ -343,43 +549,57 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "The first two days were the plan, the scaffold, the shared contracts (the list of capabilities and the realtime events), the database schema, the API core and a test harness. By the end of the second day, identity, notifications, the judging queue, applications and logistics all existed in a first version. The web app started on July 5th. The mobile app followed on July 14th, with push notifications, Apple Wallet and the offline scanners."
+            "text": "As of December 23rd there are 5,870 commits and about 550,000 lines of TypeScript. For every two commits that add something, there are three that fix something."
+          }
+        ]
+      },
+      {
+        "label": "Who makes it",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We're a small community, but together we do a lot."
           },
           {
             "type": "p",
-            "text": "August started slowly, with a quiet week in the middle, and ended with what was then the biggest week of the project: scaling work for a 600-person event, TestFlight feedback on the schedule and, on August 26th, end-to-end tests for the event-day flows: check-in, scanners and the queue."
+            "text": "Before October hackOS worked, but it wasn't nice to look at. [Samuel Corsan](https://github.com/samuelcorsan) helped me with the first version of the [design system](https://os.hackudc.com/design-system). It was very basic, but that's when hackOS became a nice app that you can actually use. It has grown a lot since then. It's public, and it has a page for almost every component. Samuel is a beast, and one of the people behind [HackSpain](https://hackspain.com).^[A 36-hour hackathon in Madrid, with 250 people this year.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/design-system.webp",
+            "alt": "The Button page of the design system, and a crab holding a laptop with the same page open.",
+            "caption": "The page about buttons"
           },
           {
             "type": "p",
-            "text": "The app reached the App Store on September 8th. A week later, on the 15th, I reset the database history and made the repo public. There's a clean production baseline now, and the migrations start again at 0001. The 116 old ones live in a folder that is never applied."
+            "text": "[siyunesweek](https://github.com/siyunesweek) polished the Android app. [Miguel López](https://github.com/migueldeoleiros) made the graph on the TVs with who has met who during the event. [Pablo Portas](https://www.pablopl.dev) changed the titles to Arvo and made your photo melt into the notch of the iPhone."
           },
           {
             "type": "p",
-            "text": "On October 2nd [Samuel Corsan](https://github.com/samuelcorsan) helped me set up a design system for the web app, connected to the look of HackUDC. The palette and the Rockwell and Inter fonts come from the HackUDC 2027 website, and they live in one theme file. He also standardised the icons and the filter menus. Samuel is a beast, and one of the people behind [HackSpain](https://hackspain.com), the 36-hour hackathon in Madrid that brought together 250 young builders this year."
+            "text": "And right now [Nacho Garbayo](https://github.com/igarbayo) is working a lot on the posts for social media. You choose a template, write the text, and hackOS makes the image or the video in the size each network needs. It isn't in the app yet. When it is, we'll be able to schedule the posts and publish them from there too."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/social-lab.webp",
+            "alt": "A form with the texts of a notice, and next to it the finished post: The Rust workshop has moved, Room 2.1, 17:30, with Emilia below.",
+            "caption": "One of the templates Nacho is making, with a made-up workshop"
+          }
+        ]
+      },
+      {
+        "label": "What we want from it",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "I went to HackUDC 2025 as a participant, and on the Sunday nobody knew when their turn was, so everyone spent hours waiting to be called. In 2026 that got better, but I had to spend the day looking at a dashboard."
           },
           {
             "type": "p",
-            "text": "October was the first month close to a thousand commits, and there's a simple reason. Over the long weekend I went to an offsite with some of the GPUL volunteers, at Anceu Coliving, to plan next year and to push HackUDC 2027 forward ([I wrote about it on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7515500225038270464/)). I had access to an extra Claude Max 20x subscription there, and people around to test the Android app on real phones, which I can't do on my own because I don't own an Android device. The busiest day until December, October 11th with 170 commits, was in the middle of that weekend, and it's when Live Activities started."
+            "text": "This February I'd like you to be able to go and eat, and for your phone to tell you when it's time. I'd like nobody to have to walk around shouting team names, and the volunteers to open one app and not five. And if you organize an event too, the code is there."
           },
           {
             "type": "p",
-            "text": "On October 13th Devpost was retired, and the next day projects became a native part of hackOS: my own submission flow, with the editor, the gallery and the winners, on web and mobile at once. After that came the cleaning: an audit for dead code, no more N+1 queries, the Sonar cleanups, an accessibility audit and untangling the API into shared helpers."
-          },
-          {
-            "type": "p",
-            "text": "The week of November 9th brought two of the biggest pieces: the help desk, and editions. Until then hackOS only knew about one hackathon. Now it knows about every year of it."
-          },
-          {
-            "type": "p",
-            "text": "December is the biggest month by far, 1,751 commits up to the 23rd, and most of it is for people who aren't participants: the company portal, the demo where judges practise, a schedule that staff edit on a calendar and new designs for every venue screen. The busiest day is now December 8th, with 288 commits. There's a launch film too, at the top of this page. It's in Spanish, but it's mostly hexagons falling on things."
-          },
-          {
-            "type": "p",
-            "text": "One more number: 1,757 of the commits are fixes and 1,183 are features. I'd rather not think about what that says."
-          },
-          {
-            "type": "p",
-            "text": "HackUDC 2027 is on February 26th to 28th. That's the real test."
+            "text": "There's also a [launch film](/projects/hackos/media/film.mp4), in Spanish, with a lot of hexagons."
           }
         ]
       }
@@ -400,222 +620,932 @@ export const projects: Project[] = [
     "gallery": [
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-cover.webp",
-        "caption": "hackOS on the web and on two phones: the judging desk, a meal scan and a team being called"
+        "src": "/projects/hackos/media/cover.webp",
+        "caption": "A team being called, on the TV, on the judges' screen and on the team's phone"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackos/media/app-pocket.webp",
+        "caption": "The mobile app"
       },
       {
         "type": "video",
         "src": "/projects/hackos/media/film.mp4",
         "poster": "/projects/hackos/media/film-poster.webp",
-        "caption": "The launch film, 76 seconds, in Spanish"
+        "caption": "Launch film, 76 seconds, in Spanish"
       },
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-judging.webp",
-        "caption": "Judging on the web: who is at the door, the queue, the team presenting and the scoring form"
+        "src": "/projects/hackos/media/pass.webp",
+        "caption": "The ticket in Apple Wallet, with a made-up name"
       },
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-queue.webp",
-        "caption": "What a participant sees when their team is called: the room, and to wait outside"
+        "src": "/projects/hackos/media/emilia-stickers.webp",
+        "caption": "Some of the Emilias in hackOS"
       },
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-tv-live.webp",
-        "caption": "The everyday venue screen: the countdown, commits and pull requests, the most active projects and what's next"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-scanner.webp",
-        "caption": "The staff scanner: how many people have checked in and how many are inside"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-gallery.webp",
-        "caption": "The gallery, once submissions close, with the winners marked"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-project.webp",
-        "caption": "A winning project in the app"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-schedule-admin.webp",
-        "caption": "The schedule on a calendar, the way staff edit it"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-schedule-en.webp",
-        "caption": "The schedule in the app"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-queues.webp",
-        "caption": "Every judging room at once, for whoever is running the queues"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-ticket.webp",
-        "caption": "The ticket, one tap away from Apple Wallet"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-stats.webp",
-        "caption": "Live statistics: people checked in, people inside and meals served"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-help-request.webp",
-        "caption": "A help request, from the team's side"
+        "src": "/projects/hackos/media/emilia-night.webp",
+        "caption": "One of the TV screens"
       }
     ],
     "year": 2026,
     "featured": true,
-    "url": "https://os.hackudc.com"
+    "url": "https://os.hackudc.com",
+    "share": "/projects/hackos/media/share.webp"
   },
 
   {
     slug: 'hackudc-2027',
     title: 'HackUDC 2027 website and identity',
-    description:
-      'Website and visual identity for the fifth HackUDC, built around the lighthouse, gulls and streetlamps of A Coruña. I lead the design and web teams.',
-    longDescription:
-      "This year I lead both the design team and the web team for HackUDC, so the identity and the website for the fifth edition were made together. With my colleague Nuria García, I created the visual universe of the event: a theme built from things that are part of everyday life in A Coruña.\n\nThe website is where it all shows up. The Torre de Hércules stands over the numbers with its beam crossing the sea. A red streetlamp opens the about section. A seagull flies across the top of the page, and Emilia, one of the edition's mascots, watches from the footer. She is named after Emilia Pardo Bazán, the writer from A Coruña. The steps to take part sit on a Rosa dos Ventos, and the sponsors page is a building facade where each tier is a floor.\n\nThe brand is deliberately flat: navy, red, sky blue and cream, Rockwell for headlines and Inter for text. It is written down in a set of brand guidelines so sponsors and volunteers can use it without asking us.",
+    description: "How HackUDC 2027 looks: an identity made from things you see in A Coruña, the website, and the hackOS design system that came out of it.",
+    longDescription: "HackUDC 2027 is the fifth edition of the hackathon we hold in A Coruña, from February 26th to 28th. The drawings are by Nuria García, who leads the design of this edition, and I've worked with her on the identity and with three other people on the website. Then the same colours and the same seagull moved into [hackOS](/projects/hackos), the platform we run the event with.\n\nThis page is about how all of it looks and how we got there.",
     highlights: [
-      'Lead the design and web teams for the fifth edition, February 26th to 28th, 2027',
-      'Created the theme and visual universe for the edition together with Nuria García, based on landmarks and daily scenes of A Coruña',
-      'A flying seagull in the hero, and Emilia in the footer: a seagull and one of the edition\'s mascots, a tribute to the writer Emilia Pardo Bazán',
-      'Statistics section staged as a lighthouse scene, with the beam and the sea',
-      'Registration steps built around an illustrated Rosa dos Ventos',
-      'Sponsors section as an illustrated building, one floor per tier (root, admin, user, collab), filled with live sponsor data',
-      'Brand guidelines covering logo variants, colour, typography, voice and accessibility',
-      'Header link into hackOS, the event platform behind check-in, scheduling and judging',
-      'Showcase of the 2026 winning projects, synced from Devpost',
-      'Available in Spanish, English and Galician, with all copy in a single typed file',
-      'Respects reduced-motion preferences and keeps visible keyboard focus throughout',
+      "Fifth edition of HackUDC, February 26th to 28th, 2027",
+      "Every drawing by Nuria García, by hand, with no AI",
+      "Website in Spanish, Galician and English, with code from four people since September 22nd, 2026",
+      "Public brand guidelines, with 15 versions of the logo to download",
+      "The hackOS design system uses the same identity and has 150 pages"
     ],
-    tags: ['Astro', 'Tailwind CSS', 'GSAP', 'Brand design', 'React', 'TypeScript'],
+    tags: [
+      "Astro",
+      "Tailwind CSS",
+      "Brand design",
+      "React",
+      "TypeScript"
+    ],
     github: 'https://github.com/gpul-org/hackudc-2027',
     url: 'https://hackudc.com',
     gallery: [
-      { type: 'image', src: '/projects/hackudc-2027/media/hero.webp', caption: 'Home page: the logo, a flying seagull and the facade of the sponsors building' },
-      { type: 'image', src: '/projects/hackudc-2027/media/what-is-hackudc.webp', caption: '"What is HackUDC?": the red streetlamp, and the Torre de Hércules over the numbers' },
-      { type: 'image', src: '/projects/hackudc-2027/media/aftermovie.webp', caption: 'The aftermovie of the previous edition, among the stickers' },
-      { type: 'image', src: '/projects/hackudc-2027/media/rosa-dos-ventos.webp', caption: 'The steps to take part, on the Rosa dos Ventos' },
-      { type: 'image', src: '/projects/hackudc-2027/media/sponsors-building.webp', caption: 'Sponsors: each tier is a floor of the building' },
-      { type: 'image', src: '/projects/hackudc-2027/media/brand-logos.webp', caption: 'Brand guidelines: the logo for each background' },
-      { type: 'image', src: '/projects/hackudc-2027/media/brand-type-footer.webp', caption: 'Brand guidelines: typography, and the footer with Emilia' },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2027/media/hero.webp",
+        "caption": "The front page since December 11th, with every place taken"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2027/media/phone-hero.webp",
+        "caption": "The same page on a phone"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2027/media/not-found.webp",
+        "caption": "The page that opens when a page doesn't exist"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2027/media/phone-building.webp",
+        "caption": "The sponsors building on a phone, one floor per level"
+      }
     ],
     year: 2026,
     featured: true,
+    sections: [
+      {
+        "label": "Things from the city",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Nuria is our amazing designer and the hand behind the original drawings. The two of us built this edition around things you see every day in A Coruña. There's the Torre de Hércules, a red streetlamp, the Rosa dos Ventos, a building with a glass front, and seagulls."
+          },
+          {
+            "type": "p",
+            "text": "Absolutely no drawing on the website was generated or modified with AI. Nuria drew every one of them in Procreate and Fresco, with a lot of work, a lot of sweat and a wrecked neck, on a humble 8th generation iPad. The poor thing has been begging to retire for a while."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/drawings.webp",
+            "alt": "Four drawings up close on sky blue: Emilia the seagull with the grain of the brush on her feathers, a purple octopus with virtual reality goggles, a smiling scallop and a crab holding a laptop over its head.",
+            "caption": "Emilia, the octopus, the scallop and the crab, as Nuria drew them"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/city.webp",
+            "alt": "A flat drawing on sky blue: the Torre de Hércules on its rock, a seagull flying, Emilia the seagull standing, a white building full of windows and a red streetlamp with two arms.",
+            "caption": "The drawings from the website, put together for this page"
+          },
+          {
+            "type": "p",
+            "text": "The colours are flat: navy, sky blue, cream and red. There's also a yellow that we only allow in small details. Headlines are in Arvo and everything else is in Inter. The logo already had the lighthouse, inside the hexagon."
+          },
+          {
+            "type": "p",
+            "text": "Each past edition has its own character too, in a wooden frame at the bottom of the home page: a scallop, an octopus with VR goggles, a crab with a laptop and a shrimp with a sun hat.^[They're called Rosalía, Manuel, Arsenio and Castelao.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/editions.webp",
+            "alt": "The end of the home page: four wooden frames with a scallop, an octopus, a crab and a shrimp, one for each edition from 2023 to 2026, and Emilia standing on the footer.",
+            "caption": "From 2023 to 2026, with Emilia keeping an eye on them"
+          }
+        ]
+      },
+      {
+        "label": "The website",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The first commit is from September 22nd at 20:20. 38 minutes later Pablo had pushed a first version, just to give the rest of us a base. In eight days there were 87 commits, between Pablo, Raúl Mouzo, Nacho Garbayo and me."
+          },
+          {
+            "type": "p",
+            "text": "Raúl made the scene behind the numbers, with the lighthouse, its beam and the sea, and Nacho reworked the page for phones. I added the seagull that flies across the top.^[If you click it, there's confetti.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/streetlamp-lighthouse.webp",
+            "alt": "Two sections of the website. Above, What is HackUDC? with a tall red streetlamp. Below, HackUDC by the numbers: the lighthouse with its beam, three cards with 500 participants, 36 hours and 100% open source, and a seagull with one leg in the air.",
+            "caption": "The streetlamp and, right below it, the lighthouse"
+          },
+          {
+            "type": "p",
+            "text": "The four steps to take part are on a Rosa dos Ventos. It turns an eighth with each step, so there's always a point of the star next to the text. On September 27th I put in Nuria's drawing, but it weighed 2 MB, and an hour and a half later there was a vector in its place. It was very clean, and the grain of the drawing was gone, because it had been traced by an AI. On the 29th we took it out and went back to Nuria's, in a smaller file."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/compass.webp",
+            "alt": "A round drawing of a compass rose on blue, with an eight pointed star and a symbol between each two points, among them a scallop, a skull, a thistle and a snake with wings.",
+            "caption": "Nuria's Rosa dos Ventos"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/rose.webp",
+            "alt": "The same piece of the Rosa dos Ventos twice, with a skull and a scallop. On the left the colours are completely flat. On the right the blue has grain and the scallop is pink.",
+            "caption": "The AI vector on the left, Nuria's drawing on the right"
+          },
+          {
+            "type": "p",
+            "text": "Pablo turned the sponsors section into a building. Each floor is a level, with root at the top. The admin windows are drawn closed, and when a company takes one it opens, with the logo inside. On December 11th, with every place taken, I hung a SOLD OUT banner from the roof of the one on the front page."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/building.webp",
+            "alt": "The sponsors section: a white building drawn on sky blue, with a large window on the root floor, two rows of windows on the admin floor and a shop front on the user floor.",
+            "caption": "Root, admin and user, from top to bottom"
+          }
+        ]
+      },
+      {
+        "label": "Emilia",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Emilia is a seagull, one of the mascots of this edition, and she's named after Emilia Pardo Bazán, the writer from A Coruña. She's next to the numbers with one leg in the air, she stands on the footer, and if you open a page that doesn't exist, she's the one who's there."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-2027/media/phone-404.webp",
+                "alt": "The page not found screen on a phone: Emilia in front of a cloud, a big red 404 and a button to go back home.",
+                "caption": "The 404 on a phone"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-2027/media/phone-editions.webp",
+                "alt": "The end of the home page on a phone: four wooden frames with a scallop, an octopus, a crab and a shrimp, and Emilia standing on the footer.",
+                "caption": "Past editions, and Emilia on the footer"
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "On December 6th Pablo hid something in the footer. Tap her three times and she gets angry."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/dont-bother-emilia.webp",
+            "alt": "A black screen with Emilia in the middle, an orange light flashing on her head and the text Don't bother Emilia!",
+            "caption": "What you get"
+          },
+          {
+            "type": "p",
+            "text": "The light on her head comes from an earlier joke. For the last week of registration, Nacho made a notice called Emilia V16, after the orange emergency light for cars in Spain. It said \"Spots are running out\", and you could choose between \"Register now\" and \"Risk it\"."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/emilia-v16.webp",
+            "alt": "A black screen with Emilia and an orange light on her head. Next to her it says Spots are running out, with a red button to register and a small link that says Risk it.",
+            "caption": "What you saw when you opened the website that week"
+          },
+          {
+            "type": "p",
+            "text": "If you searched for HackUDC in Google Images, some of the drawings turned up on their own, without the page around them. Since November 20th the website asks Google to skip those files."
+          }
+        ]
+      },
+      {
+        "label": "The brand guidelines",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "On October 8th I published [the brand guidelines](https://hackudc.com/en/brand/), so sponsors and volunteers can use the brand without asking us. You can download the logo in 15 versions, and there are examples of what we'd rather not see.^[Since I'm the one who wrote them, here's an abomination. ![The HackUDC 2027 logo in Comic Sans, tilted, in rainbow colours and with three shadows](/projects/hackudc-2027/media/abomination.webp)]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/brand.webp",
+            "alt": "Eight examples of the HackUDC logo in pairs, one right and one wrong: with space around it or against the edge, in proportion or squashed, on navy or barely visible on sky blue, and as downloaded or recoloured with a shadow.",
+            "caption": "Four rules for the logo, each one done right and done wrong"
+          },
+          {
+            "type": "p",
+            "text": "There's also a table of which colours you can read on top of which. The page works out the contrast from the palette and rounds it down, so a 4.49 never looks like the 4.5 you need."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/brand-colours.webp",
+            "alt": "The colours of the brand with their codes: navy, cream, sky blue, red, yellow and black. Below, four samples of text with their contrast, from 5.8 to 17.8.",
+            "caption": "The palette, and what you can read on top of what"
+          }
+        ]
+      },
+      {
+        "label": "The same colours in hackOS",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Until October, the hackOS web app was mostly dark grey. On the 2nd, [Samuel Corsan](https://github.com/samuelcorsan) gave it the colours and the type of the website."
+          },
+          {
+            "type": "p",
+            "text": "An app needs more colours than a website: one for borders, one for secondary text, one for whatever you've selected. Many of ours are mixes of the ones we had. A border, for example, is 24% navy and 76% cream. In the web app they're all in one file, and a check fails if someone writes a colour anywhere else."
+          },
+          {
+            "type": "p",
+            "text": "In the dark theme you could hardly read our red, so there it's mixed with cream."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/colour.webp",
+            "alt": "The Colour page of the design system with a list of colours and their codes. The left half is in the light theme and the right half in the dark one.",
+            "caption": "The page about colour, half in each theme"
+          },
+          {
+            "type": "p",
+            "text": "The [design system](https://os.hackudc.com/design-system) is public and has 150 pages: 12 for things like colour, type and spacing, 128 for components and 10 for whole screens. They say when to use each thing, with examples of what to do and what not to. If someone adds a shared component without a page, and doesn't write down why, the tests fail."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/principles.webp",
+            "alt": "The Principles page of the design system, with short rules and two examples side by side: names separated by thin lines, marked Do, and the same names in boxes inside another box, marked Don't.",
+            "caption": "The first page, with the rules for every screen"
+          },
+          {
+            "type": "p",
+            "text": "The TVs had their own problem. The digits in Arvo have different widths, so a countdown would change size every second. There, each digit goes in a cell of its own."
+          }
+        ]
+      },
+      {
+        "label": "Your password",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Emilia, the crab, the scallop and the shrimp came along too, redrawn in line. They turn up in hackOS when a list is empty, when a page doesn't exist and when you sign in."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/illustrations.webp",
+            "alt": "A grid of line drawings from the design system, each with its name. Emilia has a clipboard, sleeps next to an alarm clock, carries a letter, shouts through a megaphone and wears a graduation cap.",
+            "caption": "Some of the ones for when there's nothing to show yet"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/mascots.webp",
+            "alt": "Two rows with the same four characters. Above, in colour on sky blue, the crab with a laptop, the scallop, the shrimp and Emilia. Below, on cream, the same four in thick navy lines.",
+            "caption": "On the website, and in hackOS"
+          },
+          {
+            "type": "p",
+            "text": "On the sign in page they stand on the footer, and they come closer to look at whatever you're typing. If it's your password, they look away. Emilia and the scallop close their eyes. The crab can't, because its eyes are part of its outline, so it hides under the line, and the shrimp, who wears sunglasses, turns around.^[About two seconds after your last key, Emilia opens one eye to see if you're done.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/login.webp",
+            "alt": "The sign in page of hackOS with a password half written. Emilia has her eyes closed, the scallop too, the shrimp has turned around and only the claws of the crab can be seen.",
+            "caption": "The two little claws are the crab"
+          },
+          {
+            "type": "p",
+            "text": "If you don't upload a photo, one of them is your avatar. There are 31 crops and 6 backgrounds, and it depends on your account, so you always get the same one."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2027/media/avatars.webp",
+            "alt": "Three rows of round avatars on pastel backgrounds, with different crops of Emilia, the crab, the shrimp and the scallop. In some of them they're upside down or only half visible.",
+            "caption": "21 of the 31"
+          },
+          {
+            "type": "p",
+            "text": "The code of the website and of hackOS is open, but the drawings, the mascots and the logos aren't. They belong to GPUL, as part of the HackUDC brand. If you use hackOS for your own event, the colours of the web app are in that one file, and you'll need your own mascots."
+          }
+        ]
+      }
+    ],
+    share: '/projects/hackudc-2027/media/share.webp',
   },
   {
     slug: 'fasttrack',
     title: 'FastTrack',
-    description:
-      'Queue management for hackathon judging. 120 projects, 12 rooms, 500 people. Built in three days, held up on the day.',
-    longDescription:
-      'Every hackathon has the same Sunday problem: a hundred teams all need to present their projects to the judges, sometimes to multiple judges. Nobody knows where to go, and the result is chaos.\n\nFastTrack works like a deli counter. Teams get placed in a queue for all challenges they are competing in, watch their position update live, and show up when called. Judges control the pace from their own view, and the system ensures that teams are called in the correct order, and that no team is called at two places at once.\n\nI built the system in three days for HackUDC 2026, during the event itself. It ran over 120 projects across 12 rooms at once and held up under 500 concurrent users. By most architectural standards the code is rough — but it worked, which was the only thing that mattered that Sunday morning.',
+    description: "The queue we used to judge more than 120 projects in 12 rooms at HackUDC 2026, and what it got wrong.",
+    longDescription: "On the Sunday of a hackathon every team has to show its project to the judges, and some of them have to do it several times, in different rooms. At HackUDC 2026 that was more than 120 projects and 12 rooms. FastTrack was the queue: it told each team which door to go to, and when.\n\nIt works like the number you take at the deli counter. The difference is that you're holding one number for the ham, one for the cheese and one for the fish, and they can all come up at once. I told the story of that weekend in [the 2026 post](/blog/behind-the-scenes-hackudc-2026). Here I want to explain how it worked, and the part it did terribly.",
     highlights: [
-      'Built in three days during the event itself',
-      'Over 120 projects judged across 12 rooms simultaneously',
-      '500 concurrent users, all live-updating their queue positions and being called in the correct order',
-      'Three roles: hackers join queues, judges call teams, admins configure everything',
-      'Passwordless auth via email OTP for judges and admins, and simple code lookup for participants',
+      "More than 120 projects and 12 rooms in one Sunday",
+      "Started by Jorge Teixeira. I made the queue in about three nights, during the event",
+      "Two teams waiting at every door",
+      "One line shared by five rooms",
+      "Seven versions of the rule against calling a team to two rooms, none of them enough",
+      "What the judges told us went into hackOS"
     ],
     tags: ['TypeScript', 'Next.js', 'Supabase', 'Postgres', 'Tailwind CSS', 'shadcn/ui'],
     github: 'https://github.com/gpul-org/fasttrack',
     url: 'https://fasttrack.gpul.org',
     gallery: [
-      { type: 'image', src: '/projects/fasttrack/media/position-view.webp', caption: 'Queue position view for teams' },
-      { type: 'image', src: '/projects/fasttrack/media/judge-view.webp', caption: 'Judge panel' },
-      { type: 'image', src: '/projects/fasttrack/media/tv-view.webp', caption: 'TV display' },
+      {
+        "type": "image",
+        "src": "/projects/fasttrack/media/tv-view.webp",
+        "caption": "One of the TVs, on Sunday at 12:32"
+      },
+      {
+        "type": "image",
+        "src": "/projects/fasttrack/media/judge-desk.webp",
+        "caption": "The judges' page, with made-up teams"
+      },
+      {
+        "type": "image",
+        "src": "/projects/fasttrack/media/ticket-called.webp",
+        "caption": "A team's tickets"
+      }
     ],
     year: 2026,
     featured: true,
+    sections: [
+      {
+        "label": "Who made it",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "I didn't start it. [Jorge Teixeira](https://github.com/jorgeteixe) did, on February 7th, almost three weeks before the event.^[He also guided me through my first year in the organization and taught me a ton of things. I wrote about it in [this post](/blog/the-trip-that-changed-my-life).] By the 18th you could log in, upload the projects from Devpost and set up the challenges, the rooms and the judges. There was no queue yet."
+          },
+          {
+            "type": "p",
+            "text": "That was my part, and it took me about three nights, during the event itself. My first commit is from Saturday at 14:25, with most of the queue in it. The other ten are from that night, between 03:28 and 07:12. The Discord bot is by [GamuWasTaken](https://github.com/GamuWasTaken), and Jorge was up too, merging what I sent and fixing the import, which was reading \"GRADIANT, DENODO\" as a single challenge.^[At 07:07 I corrected a Discord message that sent teams to floor 3, so that it said floor 2. I missed the one on the web page, which still says 3.]"
+          }
+        ]
+      },
+      {
+        "label": "Who goes next",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Each project was in one queue for every challenge it had entered, and all of them were in the one for GPUL's prize. That one had five rooms and a single line, like a supermarket where everybody waits together and goes to the first till that's free. Each room kept two teams at the door, and when one went in, FastTrack went down the line looking for another."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/fasttrack/media/choosing.webp",
+            "alt": "Diagram. A place is free at the door, the next team in the queue is checked, and it's called unless it's presenting in another room, waiting at another door, has a member who is busy, or finished less than five minutes ago. In that case it keeps its place and the next one is checked.",
+            "caption": "How a team was chosen"
+          },
+          {
+            "type": "p",
+            "text": "If you missed a call, you went behind everyone who hadn't missed one.^[If you'd also entered a small challenge, you started at the back of the long line. Otherwise the small rooms would have had nobody to judge while their teams waited for GPUL.] You typed your email to see your position and a rough time, and Discord told you when you were in the top three and when to go to the door."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/fasttrack/media/judge-desk.webp",
+            "alt": "The judges' page on a laptop: the team that is presenting with its timer, the scoring form, the pace of the room, two teams on standby and one marked in red as buffered in another room.",
+            "caption": "The judges' page. The teams and people in these screenshots are made up"
+          }
+        ]
+      },
+      {
+        "label": "Two doors at once",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "A team can't be in two rooms at the same time, and FastTrack had a rule for it. There are seven versions of that rule in the repo, and none of them was enough."
+          },
+          {
+            "type": "p",
+            "text": "Before calling you, the database looked for you at the other doors. But if two rooms asked at the same moment, neither call had been saved yet, so both got a yes. Think of two waiters who look at the same reservations book, see the same free table, and each go to seat a different family before writing it down."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/fasttrack/media/two-doors.webp",
+            "alt": "Diagram with two cases. One after the other: room 2.1 calls team 21, it's written down, and room 2.7 gets a no and tries the next team. At the same moment: both rooms get a yes and the team is expected at two doors.",
+            "caption": "Why both rooms got a yes"
+          },
+          {
+            "type": "p",
+            "text": "It didn't help that the calling was done by the judges' browsers. In the shared line, every open page tried to fill the doors of all five rooms, with its own idea of who was where. So a team already on its way to 2.1 could be moved to 2.4, and get another Discord message. The tickets on your phone didn't look at each other either."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/fasttrack/media/ticket-waiting.webp",
+                "alt": "The queue page on a phone. The team is sixth in the GPUL queue, with 8 minutes left, and third in the queue of room 2.7, with a message to go to floor 3.",
+                "caption": "Two queues, two numbers"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/fasttrack/media/ticket-called.webp",
+                "alt": "The same page later. The first ticket is red and says to go to room 2.7. The second says they are first in the GPUL queue and should go to floor 3. Both say about 11:26.",
+                "caption": "Two places to be at 11:26"
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "When the rule did work, it could leave a room with nothing to do. If you were at one door, the others couldn't have you, even if you were the only team they had left."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/fasttrack/media/tv-view.webp",
+            "alt": "A TV on a wall with FastTrack open: twelve rooms, with the team presenting in each one and the teams waiting at the door. The clock says 12:32.",
+            "caption": "Sunday at 12:32. There's nobody at the doors of 2.11 and 2.12, because the only team left in their queue is presenting in 2.0"
+          }
+        ]
+      },
+      {
+        "label": "What the judges told us",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "It held up, and the projects got judged. Then the judges told us how it had gone. If a team forgot to come up and the room moved on, there was no way to put it back in, and nobody judged it for that challenge. If there were two judges in a room, the first one to score a team kept the form, and the other could only look at it."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/fasttrack/media/second-judge.webp",
+            "alt": "The scoring form with all the buttons greyed out. At the bottom it says: Read-only review submitted by another judge.",
+            "caption": "What the second judge saw"
+          },
+          {
+            "type": "p",
+            "text": "\"Present next\" also started the timer, with the team still coming through the door. If you pressed a button twice, the second one could call a different team. And every phone with the tickets open asked for its position every four seconds, from the same database the judges were using, which slowed their page down. The TV had room for 12 rooms, written in the code, and we had exactly 12."
+          },
+          {
+            "type": "p",
+            "text": "They also told us what to keep: the shared line, the automatic calls, the timer that changes colour and the button to pause a room."
+          }
+        ]
+      },
+      {
+        "label": "What came after",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "In [hackOS](/projects/hackos) it's the server that calls the teams. Before it does, it puts a lock on each member, so the second room has to wait, and then it gets a no. The judges in a room share the form, and a team that missed its turn can go back in the line. It still starts with two teams at the door, eight minutes each and five to rest."
+          },
+          {
+            "type": "p",
+            "text": "FastTrack's repo hasn't changed since that Sunday at 07:29. It's all there if you're curious."
+          }
+        ]
+      }
+    ],
+    share: '/projects/fasttrack/media/share.webp',
   },
   {
     slug: 'hackudc-app',
     title: 'HackUDC Management App',
-    description:
-      'React Native app for HackUDC staff. Check-ins, food passes and attendance tracking, all from a phone on the event floor.',
-    longDescription:
-      "Most of the work at a hackathon isn't the code, it's the logistics: getting people through the door, feeding them, and knowing who's actually in the building at any given moment. HackUDC 2026 needed one tool for staff to do all of that from their phones, and this is it.\n\nIt's a React Native/Expo app talking to the event backend. Staff use it to look people up, scan badges, check attendees in and out, hand out meal passes and read live numbers off a dashboard. The whole thing is built to be used one-handed while standing at a busy door, and it holds a session for a full day without making anyone log in again.\n\nThe part I'm most proud of isn't visible in the app itself. I set up App Store Connect for our organization from scratch, fought hard against INFORMA D&B and Apple to get our non-profit status recognized for Apple Developer's fee waiver, and handled the provisioning profiles, app validation and distribution so staff could actually install a signed build on their iPhones. That side of shipping to iOS is fiddly and usually undocumented, and getting it working was most of the battle.",
+    description: "The app the HackUDC 2026 staff had on their phones to check people in, log who came and went, and serve the meals.",
+    longDescription: "When you arrived at HackUDC 2026, someone from the staff scanned your ticket with their phone and gave you a badge. This is the app they did it with. They also used it when you went in or out, and when you came for food.\n\nThe server isn't mine. It's [hackackathon](https://github.com/appuchias/hackackathon), a Django project by [appuchias](https://github.com/appuchias) and [delthia](https://github.com/delthia) that already handled the registrations, and the API the app talks to is theirs too.^[It was merged on February 26th. Check-in was the next day at half past five.] I made the part you see on the phone, in React Native, and got it onto the staff's iPhones.^[GPUL had to get into the Apple Developer Program first, and that took weeks of calls. It's in [the 2026 post](/blog/behind-the-scenes-hackudc-2026).]",
     highlights: [
-      'Set up App Store Connect for the organization and owned the full iOS deployment flow: provisioning profiles, validation and distribution of signed builds to staff devices',
-      'Attendee directory with role badges (Hacker, Mentor, Sponsor, Staff), searchable by name, email or accreditation',
-      'QR scanner to look someone up by either badge or event ticket and link their identity to an event badge on the spot',
-      'Full participant profiles, including shirt size and dietary restrictions',
-      'Check-in and check-out with timestamps',
-      'Meal passes for all backend configured meals, each with its own validity window and per-person history',
-      "Live meal dashboards: who's eaten, who's inside but hasn't eaten, and who isnt in-venue and hasn't eaten",
-      'Event-wide stats (confirmed, checked-in, currently inside) refreshed live',
-      'Keeps staff logged in all day with background token refresh, and recovers cleanly when the connection drops',
-      'Connected to the event backend (github.com/appuchias/hackackathon)',
+      "Check-in, attendance and meals from a phone",
+      "392 dinners served on the Friday",
+      "428 people checked in, 414 of them inside at 12:59",
+      "81 commits in 26 days",
+      "In Spanish and English",
+      "Now it's a tab in hackOS"
     ],
     tags: ['TypeScript', 'React Native', 'Expo', 'TanStack Query', 'iOS'],
     github: 'https://github.com/danicallero/hackudc_front',
     gallery: [
-      { type: 'image', src: '/projects/hackudc-app/media/statistics.webp', caption: 'Event statistics' },
-      { type: 'video', src: '/projects/hackudc-app/media/temp-video-demo.mp4' },
-      { type: 'image', src: '/projects/hackudc-app/media/scanner.webp', caption: 'QR scanner' },
-      { type: 'image', src: '/projects/hackudc-app/media/people-list-view.webp', caption: 'Participants list' },
-      { type: 'image', src: '/projects/hackudc-app/media/person-detail-view.webp', caption: 'Participant detail' },
-      { type: 'image', src: '/projects/hackudc-app/media/presence-view.webp', caption: 'Presence tracking' },
-      { type: 'image', src: '/projects/hackudc-app/media/meal-pass-stats.webp', caption: 'Meal pass stats' },
-      { type: 'image', src: '/projects/hackudc-app/media/mealpass-repeated-redeem.webp', caption: 'Repeated redeem prevention' },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-app/media/statistics.webp",
+        "caption": "The home screen during HackUDC 2026"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-app/media/people-list-view.webp",
+        "caption": "The list of people, with made-up names"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-app/media/presence-view.webp",
+        "caption": "When someone came in and went out"
+      }
     ],
     year: 2026,
     featured: false,
+    sections: [
+      {
+        "label": "At the door",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You open the check-in tab and the camera is already on. The first version had a menu with two buttons before it, and I took it out on February 7th. You point the phone at the ticket, which has a QR with the person's email address, and their name, ID number, shirt size and dietary restrictions come up. If they've lost the ticket, you search for them by name."
+          },
+          {
+            "type": "p",
+            "text": "If that person never confirmed their place, the app warns you and you decide whether to check them in anyway. Then you press \"Assign badge\" and scan the QR on a new badge. It has a short code, like `14c383`, and from then on that code is that person. If the badge already belongs to someone else, it won't let you."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-app/media/scanner.webp",
+                "alt": "The check-in tab on an iPhone: the camera with a yellow square in the middle, a torch button and a search button.",
+                "caption": "The check-in tab"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-app/media/link-badge.webp",
+                "alt": "The Link Badge panel over a person's page. The camera points at a box of badges and the QR of an orange one is inside the yellow square.",
+                "caption": "Linking a badge, two days before the event"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "In, out and lunch",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "After that you only scan the badge. The attendance tab says whether the person is inside or outside, and the big button does the opposite. The one next to it is for logging an entry or an exit that has already happened."
+          },
+          {
+            "type": "p",
+            "text": "For the food you choose the meal first and then scan badges. The first time, the card is green. If that person has already had that meal, it's orange, it tells you how many times, and you can cancel or press \"+1\".^[It never says no to seconds. That's up to whoever is serving, and in hackOS it still is.] The dietary restrictions are on the same card, in red."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-app/media/attendance-inside.webp",
+                "alt": "The attendance page of a made-up person, marked as Inside, with one entry and the buttons Exit (past) and Exit Now.",
+                "caption": "Someone who is inside"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-app/media/mealpass-repeated-redeem.webp",
+                "alt": "An orange card with a number 3, a made-up name, a red box with dietary restrictions, and the buttons Cancelar and +1.",
+                "caption": "Someone who has already eaten three times. All the people in these screenshots are made up"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "The yellow square",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The repo has 81 commits, from January 29th to February 23rd,^[30 of them are from February 5th. The first is at 02:24 and the last at 08:26.] and 17 of them change the QR scanner. At first the square in the middle was only a drawing. The phone read any QR it could see, and if you have a box full of badges in front of you, that can be the one next to yours."
+          },
+          {
+            "type": "p",
+            "text": "On February 7th I made the app check where the code is and that it isn't too small. Android gives the position of the code mirrored and at another scale, so I had to do that part separately, and I finished it four days before the event. The torch took three more commits. It has to go off when someone's page opens and come back on when you close it."
+          }
+        ]
+      },
+      {
+        "label": "At the event",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The photo at the top is from that weekend, at 12:59, with 428 people checked in and 414 inside.^[The line with my name only appears if you tap the logo seven times. The yellow warning is always there, because I hard-coded it.] For the Friday dinner it counted 392."
+          },
+          {
+            "type": "p",
+            "text": "The meal screen was also meant to say how many people were inside and hadn't eaten, and how many had gone out. In the demo video from February 25th both numbers are 0, and they were always going to be 0. The app was looking for the meal in each entry at the door, and those entries don't have one. In the screenshot from the event I'd already taken them out."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-app/media/meal-zeros.webp",
+                "alt": "The screen of a test meal with three numbers: 10 served, 0 left inside and 0 left outside.",
+                "caption": "February 25th, with two numbers that didn't work"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-app/media/meal-pass-stats.webp",
+                "alt": "The screen of the Friday dinner, called Cena Viernes, with only one number: 392 served.",
+                "caption": "The Friday dinner"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Where it is now",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The app also needed a connection for everything. The first commit had a queue to save scans and send them later, but nothing ever used it and I deleted it a week after.^[If you opened the app without a connection, it also logged you out.]"
+          },
+          {
+            "type": "p",
+            "text": "In July I started the mobile app of [hackOS](/projects/hackos), and scanning without a connection was in the second commit, 18 minutes after the first. The scanner isn't a separate app anymore. It's a tab in the one everyone has, and you only see it if you have permission to scan. The badge is now [an NFC wristband](/blog/organizing-an-event-for-600-people), and the statistics do say how many people are inside and haven't eaten."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/app-staff.webp",
+            "alt": "Three iPhones with the hackOS scanner: the door, with 431 people checked in, a confirmed lunch for someone with gluten and lactose intolerance, and the lunch counter.",
+            "caption": "The scanner in hackOS, with made-up data"
+          }
+        ]
+      }
+    ],
   },
   {
     slug: 'pkpassbuilder',
     title: 'pkpassBuilder',
-    description:
-      'Python script that generates signed Apple Wallet passes from a JSON list of attendees. Built for HackUDC 2026 accreditations.',
-    longDescription: "Creating Apple Wallet passes for an event is more annoying than it should be. You need an Apple Developer account, a Pass Type ID certificate plus Apple's WWDR intermediate certificate, and then the real headache: hand-building the exact JSON structure that makes every field render the way you want in Wallet.\n\npkpassBuilder takes a JSON attendee list and turns it into a folder of ready-to-distribute .pkpass files — one per person, each signed, each with its own QR code and personalised fields like name, role and accreditation code. The QR can be built from any field in the JSON, so it encodes an email, an accreditation ID, or a custom token depending on how your check-in works. Branding, colours and layout come from a single config file, and images are auto-resized to Apple's spec so nothing shows up pixelated.\n\nWhere it really earns its keep is the details most ticketing platforms get wrong. Passes expire the moment the event ends — no clutter left behind, unlike services such as Weezevent or promoters like Ataquilla that let passes linger in Wallet for months, sometimes over a year. Passes that share a Pass Type Identifier group together under one event instead of scattering among unrelated ones. And it wires up relevant-location and relevant-date fields, so the pass surfaces on the lockscreen exactly when and where the attendee needs it.",
+    description: "A Python script that turned a list of people into signed Apple Wallet tickets for HackUDC 2026.",
+    longDescription: "For HackUDC 2026 I wanted people to have their ticket in Apple Wallet. It wasn't a priority for the backend team, so I did it myself.^[Getting GPUL approved by Apple took longer than the code. That's in [the post about 2026](/blog/behind-the-scenes-hackudc-2026).] This is the script, about 800 lines of Python: you give it a list of people and it gives you a signed ticket for each one.",
     highlights: [
-      "Reads a JSON attendee list and outputs signed .pkpass files",
-      "QR code per attendee, generated from any field you choose (email, accreditation ID, custom token...)",
-      "Event details, branding, colours and field layout configured from a single file",
-      "Auto-resizes logo, icon and strip images to Apple's spec to prevent pixelated assets",
-      "Passes expire correctly after the event ends, unlike some generators (e.g. Weezevent), or more serious ticketers (e.g. Ataquilla or taquillera El Corte Inglés) that leave them lingering in Wallet until manually deleted",
-      "Passes for the same event group together in Wallet under one Pass Type Identifier",
-      "Lockscreen suggestions triggered by both location and date/time",
-      "Exports each QR code separately as a PNG alongside the pass for use in other contexts (e.g. printing or emailing)",
-      "One command generates a full folder of ready-to-send passes and QR codes"
-  ],
+      "Reads a JSON list and writes one signed .pkpass per person",
+      "The QR has the person's email or their accreditation code",
+      "Shows up on the lock screen near the venue or close to the start time",
+      "Saves each QR as a PNG too",
+      "Four commits, under the AGPL"
+    ],
     tags: ['Python', 'Apple Wallet', 'PassKit'],
     github: 'https://github.com/danicallero/pkpassBuilder',
     gallery: [
-      { type: 'image', src: '/projects/pkpassbuilder/media/apple-wallet-view.webp', caption: 'Generated pass in Apple Wallet' },
-      { type: 'image', src: '/projects/pkpassbuilder/media/pass-details.webp', caption: 'Configurable pass details across Wallet fields' },
-      { type: 'image', src: '/projects/pkpassbuilder/media/lockscreen-view.webp', caption: 'Lockscreen suggestion by location and date/time' },
+      {
+        "type": "image",
+        "src": "/projects/pkpassbuilder/media/tickets.webp",
+        "caption": "The 2026 ticket, made with the script, and the 2027 one, from hackOS. The names are made up"
+      }
     ],
     year: 2026,
     featured: false,
+    sections: [
+      {
+        "label": "What's in a pass",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "A `.pkpass` file is a zip. Inside there are a few pictures^[The icon isn't optional. Until [July 13th](https://github.com/danicallero/hackOS/commit/c6af4c209) hackOS didn't include one, and Wallet offered to add the ticket and then nothing appeared.] and a file called `pass.json`, with everything the ticket says: the name, the date, the colours and what goes in the QR."
+          },
+          {
+            "type": "p",
+            "text": "With only that, anyone could open the zip, change the name and close it again. So there's another file, `manifest.json`, with a fingerprint of each of the others. It's a short code worked out from the whole file, and if you change one letter you get a different one. That list is what gets signed. It's like the seal on an envelope, except that this envelope is see-through: anyone can read what's inside, but you can tell if somebody has touched it."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/pkpassbuilder/media/inside.webp",
+            "alt": "Diagram of a pass: pass.json and six pictures, a manifest with a fingerprint of each file, and a signature made with our certificate.",
+            "caption": "What's inside a ticket. The fingerprints are from one with a made-up name"
+          },
+          {
+            "type": "p",
+            "text": "To sign you need a certificate that Apple gives you, and another one from Apple that goes with it. Your phone has no idea who GPUL is, but it knows Apple, and the second one is how Apple says that the first is real."
+          }
+        ]
+      },
+      {
+        "label": "From a list to a ticket",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The list came from the registration system. [Appuchia](https://github.com/appuchias) added a command that exported everyone who had confirmed their place. The script takes each person, fills in a template, resizes the pictures, makes the QR, which was just your email,^[In hackOS it's a long random code.] and signs the result with OpenSSL. [A library](https://pypi.org/project/wallet-py3k/) does the part with the fingerprints and the zip."
+          },
+          {
+            "type": "p",
+            "text": "The pass also has the start time and the coordinates of the faculty, so the iPhone can show it on the lock screen. To test that, on February 4th I made one for an event at 19:30 that same day. At 19:28 it was on my lock screen, and at 19:34 I made the commit."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/pkpassbuilder/media/pass-details.webp",
+                "alt": "The details of a test pass in Apple Wallet, dated February 4th at 19:30, with a made-up name.",
+                "caption": "The test pass, at 19:12"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/pkpassbuilder/media/lockscreen-view.webp",
+                "alt": "An iPhone lock screen at 19:28 on February 4th, with a dog in the background and the HackUDC pass at the bottom.",
+                "caption": "And at 19:28"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "What it couldn't do",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "That commit was a [pull request](https://github.com/appuchias/hackackathon/pull/53) for the registration system, and it was never merged.^[The title says \"Apple & Google Wallet\", but there was no Google in it. That came in July, with hackOS.] On the 9th I took the code out and put it in its own repo."
+          },
+          {
+            "type": "p",
+            "text": "These tickets are finished when you send them. On February 15th I changed the start time in the script from 17:30 to 17:00, and any pass made before that would have said 17:30 forever. They don't have an expiry date either.^[The library spells that field `exprirationDate`. With the right spelling, it would have ignored it.]"
+          }
+        ]
+      },
+      {
+        "label": "Tickets that update",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "In [hackOS](/projects/hackos) the pass has our address inside. When you add it, your phone asks our server to let it know if something changes. If we move the start time, the server sends a notice through Apple, and the phone asks what's new and downloads the ticket again."
+          },
+          {
+            "type": "p",
+            "text": "I connected that on the night of July 13th, and the tickets didn't change. The next morning, at 10:26, I [fixed three things](https://github.com/danicallero/hackOS/commit/2308e922e). The notice was marked as a background one, and iOS can throw those away. The server saved the time of each change, sometimes in seconds and sometimes in milliseconds, so when it compared them it could say there was nothing new. And it sent the new ticket without saying when it was from."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/pkpassbuilder/media/updates.webp",
+            "alt": "Diagram of the four messages between the phone and hackOS, with what was wrong in each one and when it was fixed.",
+            "caption": "How a ticket updates, and what was wrong at each step on July 14th"
+          },
+          {
+            "type": "p",
+            "text": "That wasn't enough, because there was [a fourth one](https://github.com/danicallero/hackOS/commit/e216c6be7), at the very beginning. The address inside the pass ended in `/v1`, and the phone adds `/v1` by itself, so it was calling `/v1/v1`, where there's nothing. No phone had been able to register, so the server had nobody to notify. I fixed it at 10:50, but the passes already on a phone had the wrong address inside and had to be added again."
+          },
+          {
+            "type": "p",
+            "text": "Now, if we change the date or the design, the tickets change by themselves, and they expire when the event is over. If yours don't need to change, the script is still on GitHub. You need an Apple Developer account, which is 99 € a year, but nonprofits and schools can ask Apple not to pay."
+          }
+        ]
+      }
+    ],
+    share: '/projects/pkpassbuilder/media/share.webp',
   },
   {
     slug: 'hackudc-2026',
     title: 'HackUDC 2026 website',
-    description:
-      'Contributed to the official site for HackUDC 2026, the open source hackathon organised by GPUL at the University of A Coruña. 450+ attendees.',
-    longDescription:
-      'The public site for HackUDC 2026, the weekend that united +500 people (combining participants, mentors, staff and sponsors) together at the University of A Coruña.\n\nBuilt by the GPUL team as an open source project. I contributed alongside the rest of the team.',
+    description: "The website of HackUDC 2026, from the first COMING SOON to the last sponsor logo.",
+    longDescription: "This was the website of HackUDC 2026, the hackathon we held at the computer science faculty in A Coruña from February 27th to March 1st. It started in August 2025 as a single screen that said COMING SOON.\n\nWe made it between several people at GPUL. Jorge Teixeira put up that first screen, and I turned up in September to fix the favicon and stayed until the last logo.",
     highlights: [
-      '450+ attendees at the event it promoted',
-      'Archived at hackudc2026.gpul.org',
+      "First version in August 2025, last change on March 3rd, 2026",
+      "Made by several people at GPUL",
+      "Schedule, photo gallery, FAQ, a step by step guide and pages for mentors and sponsors",
+      "Registration closed 18 days before the event, with every place taken",
+      "Still online at hackudc2026.gpul.org, with the code under the MIT license"
     ],
     tags: ['Astro', 'React', 'Tailwind CSS', 'TypeScript'],
     github: 'https://github.com/gpul-org/hackudc-2026',
     url: 'https://hackudc2026.gpul.org',
     gallery: [
-      { type: 'image', src: '/projects/hackudc-2026/media/landing.webp', caption: 'Landing page' },
-      { type: 'image', src: '/projects/hackudc-2026/media/gallery-component.webp', caption: 'Gallery component' },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2026/media/home.webp",
+        "caption": "The front page"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2026/media/gallery.webp",
+        "caption": "The photo gallery"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2026/media/schedule.webp",
+        "caption": "The schedule"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2026/media/collaborators.webp",
+        "caption": "The collaborators"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2026/media/phone-numbers.webp",
+        "caption": "The introduction on a phone"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackudc-2026/media/phone-steps.webp",
+        "caption": "The step by step guide on a phone"
+      }
     ],
     year: 2025,
     featured: false,
+    sections: [
+      {
+        "label": "Amber on black",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "That first screen had amber letters on black, the lines of an old monitor and a HackUDC video playing behind. The front page kept that look until the end."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2026/media/home.webp",
+            "alt": "Front page of HackUDC 2026: the logo in yellow, the dates, an Event info button and, behind them, a very dark video of two hands typing on a laptop.",
+            "caption": "The front page, as it stayed"
+          },
+          {
+            "type": "p",
+            "text": "Then it grew one page at a time. First the one for sponsors, and later the FAQ,^[When I translated it into English, the first answer still said Friday, February 21st. In 2026 that was a Saturday.] a step by step guide, a page for mentors, the schedule, the photo gallery and the legal pages."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2026/media/gallery.webp",
+            "alt": "The Gallery section, with a large group photo in the faculty auditorium and part of two other photos at the sides.",
+            "caption": "The gallery. The photos are from the 2025 edition"
+          },
+          {
+            "type": "p",
+            "text": "The languages stayed half done. Only the legal pages and general information are also in Spanish. The home and sponsors pages were translated into Galician too, but that branch was never merged."
+          },
+          {
+            "type": "row",
+            "figures": [
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-2026/media/phone-numbers.webp",
+                "alt": "The site on a phone: over 400 participants, 36 hours, over 8,000 euros in prizes, 100% open source, and the section What is HackUDC?",
+                "caption": "The numbers and the introduction"
+              },
+              {
+                "type": "figure",
+                "src": "/projects/hackudc-2026/media/phone-steps.webp",
+                "alt": "The site on a phone: What you need to know, with the steps The Team, The Idea, Code and Submit.",
+                "caption": "The step by step guide"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "The button",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You can follow the edition through the front page button. In August there were three: join the crew, enter the waitlist and become a sponsor. On November 17th the waitlist became REGISTER NOW. In January it got a red LAST CALL! sticker. On February 9th, with every place taken and 18 days to go, I changed it to EVENT INFO.^[On Christmas Eve, at 20:09, I was shrinking the preview image so WhatsApp would show it. It went from over 2 MB to 112 KB.]"
+          },
+          {
+            "type": "p",
+            "text": "That took you to a second site we put up in February for the weekend: countdown, wifi, schedule and a version for the TVs. It read everything from a Directus panel, so changing a time didn't need code. In the last three days its schedule got split by day, with a filter, and with whatever was already over marked."
+          }
+        ]
+      },
+      {
+        "label": "The other schedule",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "I had already made one for the main site in October, with a yellow dot where each thing starts and a red square where it ends. For four days in November, our draft of the home page had cards leading to it. Then the guide took their place, and the cards moved to a file that no page ever used."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2026/media/schedule.webp",
+            "alt": "Schedule page with Friday and Saturday on a vertical line. The showers card is open and runs from 11:00 to 18:00.",
+            "caption": "The schedule, with the showers open"
+          },
+          {
+            "type": "p",
+            "text": "So the page is online, but nothing on the site links to it.^[[This does](https://hackudc2026.gpul.org/schedule/). The opening ceremony and dinner are both at 19:00, so don't plan your evening with it.]"
+          }
+        ]
+      },
+      {
+        "label": "Logos until the last day",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "From late January I did little else but logos: ten pull requests in six weeks. Each one was a file placed by hand, and meant publishing the whole site again. The science museums' logo went up on the Friday of the event, about two hours before check-in.^[The last one was Slimbook. I committed it at 18:56 that Friday, four minutes before the opening ceremony, and it went online on March 3rd, after the hackathon.]"
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackudc-2026/media/collaborators.webp",
+            "alt": "The Collaborators section, with sixteen logos on a dark background. Slimbook is the last one.",
+            "caption": "The collaborators. Slimbook is the last one, bottom right"
+          }
+        ]
+      },
+      {
+        "label": "What's different in 2027",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "On the [2027 site](/projects/hackudc-2027) the sponsor logos aren't in the code. The page asks [hackOS](/projects/hackos) for them when you open it. The home page's Spanish, English and Galician live in one file, and TypeScript complains if a text is missing. The legal pages were there on the second day, in all three. In 2026 they took over two months."
+          },
+          {
+            "type": "p",
+            "text": "The rest of the story is in [the post about organizing it](/blog/behind-the-scenes-hackudc-2026)."
+          }
+        ]
+      }
+    ],
+    share: '/projects/hackudc-2026/media/share.webp',
   },
 ];
 
