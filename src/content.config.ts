@@ -16,6 +16,7 @@ const blog = defineCollection({
           type: z.enum(['image', 'video']),
           src: z.string(),
           caption: z.string().optional(),
+          poster: z.string().optional(),
         }),
       )
       .optional(),

@@ -8,6 +8,7 @@ interface Item {
   type: 'image' | 'video';
   src: string;
   caption?: string;
+  poster?: string;
   width?: number;
   height?: number;
 }
@@ -49,10 +50,11 @@ const firstStill = items.findIndex((item) => item.type === 'image');
           data-lb-type={item.type}
           data-lb-src={item.src}
           data-lb-caption={item.caption ?? ''}
+          data-lb-poster={item.poster}
           aria-label={`Open ${item.caption ?? (item.type === 'video' ? 'video' : 'image')}`}
         >
           {item.type === 'video' ? (
-            <video src={`${item.src}#t=0.1`} width={item.width} height={item.height} preload="metadata" muted playsinline />
+            <video src={item.poster ? item.src : `${item.src}#t=0.1`} poster={item.poster} width={item.width} height={item.height} preload={item.poster ? 'none' : 'metadata'} muted playsinline />
           ) : (
             <img src={item.src} alt={item.caption ?? ''} width={item.width} height={item.height} loading={variant === 'strip' ? 'eager' : 'lazy'} decoding="async" style={transitionName && i === firstStill ? `view-transition-name: ${transitionName}; view-transition-class: entry` : undefined} />
           )}

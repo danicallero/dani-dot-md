@@ -8,7 +8,7 @@
 //    gallery: [
 //      { type: 'image', src: '/projects/fasttrack/media/queue-screen.webp', caption: 'Queue view' },
 //      { type: 'image', src: '/projects/fasttrack/media/admin-dashboard.webp' },
-//      { type: 'video', src: '/projects/fasttrack/media/demo.mp4', caption: 'Demo clip' },
+//      { type: 'video', src: '/projects/fasttrack/media/demo.mp4', caption: 'Demo clip', poster: '/projects/fasttrack/media/demo-poster.webp' },
 //    ],
 //
 // 3. For the demo video embed (YouTube / Loom), use `videoEmbedUrl` instead:
@@ -21,6 +21,8 @@ export interface GalleryItem {
   type: 'image' | 'video';
   src: string;
   caption?: string;
+  /** Videos only: the still shown until it plays. The file isn't downloaded before that. */
+  poster?: string;
 }
 
 /** One piece of a project section, in reading order. Text supports [links](url) and `code`. */
@@ -56,18 +58,21 @@ export const projects: Project[] = [
   {
     "slug": "hackos",
     "title": "hackOS",
-    "description": "The platform HackUDC runs on: applications, check-in, offline scanners, the judging queue and the venue screens on one database, replacing four tools.",
-    "longDescription": "hackOS is the platform HackUDC runs on. Applications, check-in, meals, projects, judging rooms, announcements and the screens around the venue all share one database. Before, they were separate tools that shared nothing.\n\nI started it on July 3rd and it's public, under the AGPL. As I write this, on November 7th, it has 3,306 commits, 965 merged pull requests and about 330,000 lines of TypeScript. What it does on event day is in the [talk I gave at CoruñaWTF](/blog/organizing-an-event-for-600-people). This page is about why it exists, how it's put together and what it's built to withstand.",
+    "description": "The platform HackUDC runs on: applications, check-in, offline scanners, judging, the help desk, the sponsors and the venue screens on one database, instead of six separate tools.",
+    "longDescription": "hackOS is the platform HackUDC runs on. Applications, check-in, meals, projects, judging rooms, mentors, sponsors, announcements and the screens around the venue all share one database. Before, they were separate tools that shared nothing.\n\nI started it on July 3rd and it's public, under the AGPL. The app is on the [App Store](https://apps.apple.com/app/id6790912214) and on [Google Play](https://play.google.com/store/apps/details?id=com.hackudc.os). As I write this, on December 23rd, it has 5,870 commits, 1,506 merged pull requests and about 550,000 lines of TypeScript. What it does on event day is in the [talk I gave at CoruñaWTF](/blog/organizing-an-event-for-600-people). This page is about why it exists, how it's put together and what it's built to withstand.",
     "highlights": [
-      "Three apps and one database: a Fastify API with 20 modules, a Next.js web app and an Expo mobile app, all on Postgres",
+      "Three apps and one database: a Fastify API with 30 modules, a Next.js web app and an Expo mobile app, all on Postgres",
       "Raw SQL and no ORM. Migrations are checksummed, so one that has been applied can never be edited",
       "Realtime through server-sent events over Valkey, plus a shared cache so a crowd of screens costs one query",
       "Scanners keep an encrypted roster and a durable queue of scans, and the server confirms every one",
       "A judging queue with explicit stages, where a team can never be called into two rooms at once",
+      "A help desk: a team asks, the people who can help are notified and one of them claims it",
+      "A portal where each company books its talk, lists its merchandising and writes its challenge",
       "Permissions by capability, not by role",
-      "A design system tied to HackUDC's identity: one theme file holds the palette and fonts, so next year's edition is a theme change and not a restyle of every page",
+      "One edition per year: closed ones become read-only, and people keep their account",
+      "A documented design system tied to HackUDC's identity: one theme file holds the palette and fonts, so next year's edition is a theme change and not a restyle of every page",
       "Apple and Google Wallet passes, and Live Activities on the lock screen",
-      "Live screens at the venue; a team can link its GitHub repo and the screens rank commits and pull requests",
+      "Live screens at the venue: which team goes to each door, and the commits and pull requests of every project",
       "Spanish, Galician and English throughout",
       "Data export and deletion, and a queryable audit trail"
     ],
@@ -103,6 +108,73 @@ export const projects: Project[] = [
         ]
       },
       {
+        "label": "What it does",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Everyone in the building uses a different part of it."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-live-activity.webp",
+            "alt": "An iPhone lock screen with a card for the Ocean prize: the team was called 11 seconds ago and has to go to the Main hall.",
+            "caption": "The lock screen when a team is called",
+            "plain": true
+          },
+          {
+            "type": "p",
+            "text": "**Participants.** Once you get a place, hackOS walks you through what's missing: your profile, what you eat, which meals and activities you'll come to. Then you get your ticket, which goes in Apple or Google Wallet. During the event the app has the schedule, your project and your place in the judging queue, and when it's your turn the lock screen tells you which door to go to."
+          },
+          {
+            "type": "p",
+            "text": "**Judges.** They see who is presenting, who is at the door and how long they have left, and they score right there. They can practise before the event too, in a demo with invented teams that runs entirely in the browser and never touches real data."
+          },
+          {
+            "type": "p",
+            "text": "**Organisers.** An application is reviewed on one screen, with the CV on one side and the answers and your score on the other. Decisions go out in waves, there's a waitlist behind them, and people who applied twice are flagged before they take two places."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-review.webp",
+            "alt": "The review of an application: the CV on the left, the answers on the right and a small panel to score it from 0 to 5 and take notes.",
+            "caption": "Reviewing an application",
+            "plain": true
+          },
+          {
+            "type": "p",
+            "text": "**Mentors.** A team that gets stuck asks for help from the app: what it's about and which table they're at. The mentors, sponsors and staff who know about that get a notification, one of them claims it, and the team sees that someone is on the way."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-help-desk.webp",
+            "alt": "The help desk on the web: three open requests on the left, and the details of the first one, from table 14, with a button to claim it.",
+            "caption": "The help desk, with three teams waiting",
+            "plain": true
+          },
+          {
+            "type": "p",
+            "text": "**Sponsors.** Each company has its own portal. It picks a free hour for its talk, lists the merchandising it's bringing, writes its challenge and sees what it still has to fill in. Earlier versions are kept, so a bad edit can be undone."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-companies.webp",
+            "alt": "The page of a company called Kelpworks in the company portal, with its to-do list, its talks, its members and its details.",
+            "caption": "The company portal. The first block is what's still missing",
+            "plain": true
+          },
+          {
+            "type": "p",
+            "text": "**The walls.** While judging is on, the TVs say which teams should be at each door and who goes next. The rest of the weekend they show the countdown, the schedule, the commits and pull requests of every project and a graph of who has met whom."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-tv-rooms.webp",
+            "alt": "A venue screen during judging, with six rooms. Each one shows its prize, the teams that should be at the door and the team that goes next.",
+            "caption": "A venue screen while judging is on"
+          }
+        ]
+      },
+      {
         "label": "Plan first",
         "blocks": [
           {
@@ -111,7 +183,7 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "It holds 59 user stories, numbered H1 to H60 (H6 was retired), and they're the source of truth: if another doc disagrees with a story, the story wins. Next to them is a short list of rules that aren't up for debate:"
+            "text": "It holds 74 user stories, numbered H1 to H75 (H6 was retired), up from 59 in early November. They're the source of truth: if another doc disagrees with a story, the story wins. Next to them is a short list of rules that aren't up for debate:"
           },
           {
             "type": "list",
@@ -125,17 +197,17 @@ export const projects: Project[] = [
           {
             "type": "figure",
             "src": "/projects/hackos/media/now-roles.webp",
-            "alt": "The roles screen: a list of roles on the left and, for the selected role, every capability with Deny, Inherit and Allow buttons.",
+            "alt": "The page of the Applications Lead role: every capability in a list, each one with Deny, Inherit and Allow buttons, and a note of which other roles already allow it.",
             "caption": "Roles in hackOS: for every capability, allow, deny or inherit",
             "plain": true
           },
           {
             "type": "p",
-            "text": "The plan only covered what an MVP needed, and it was blunt about its priorities: \"The queue block is non-negotiable. FastTrack must improve; the rest is optional.\" Identity and permissions came first, then the queue and judging, and the mobile app last. That MVP came together fast. Making it easy to use, feature-rich and full of small quality-of-life details has been the long journey, and it isn't over."
+            "text": "The original plan only covered what an MVP needed, and it was blunt about its priorities: \"The queue block is non-negotiable. FastTrack must improve; the rest is optional.\" Identity and permissions came first, then the queue and judging, and the mobile app last. That MVP came together fast. Making it easy to use, feature-rich and full of small quality-of-life details has been the long journey, and it isn't over."
           },
           {
             "type": "p",
-            "text": "Every commit names the story it implements, like `feat(queue): call_next transition (H29, H30)`. Sixty different story numbers show up in the history."
+            "text": "Every commit names the story it implements, like `feat(queue): call_next transition (H29, H30)`. All 75 numbers show up in the history."
           }
         ]
       },
@@ -154,15 +226,15 @@ export const projects: Project[] = [
             "type": "figure",
             "src": "/projects/hackos/media/architecture.webp",
             "alt": "Diagram of the system in three layers. On top, the web app and the mobile app. In the middle, the API and the worker. At the bottom, inside a private network, Postgres as the only source of truth, Valkey for realtime nudges and the job clock, and MinIO for files.",
-            "caption": "The whole system. The dark box is the only one that has to survive"
+            "caption": "The whole system. The dark box is the source of truth"
           },
           {
             "type": "p",
-            "text": "Postgres and Valkey can't be reached from outside at all, and of MinIO only the folder with the sponsor logos is public. Everything people upload, like application files, CVs and profile photos, goes in and out through the API, never through a link to the storage. A link to a file works for whoever holds it, and it keeps working. When the API serves the file instead, it checks who is asking on every request, so a copied link is worthless to anyone else, and a change takes effect right away: someone stops sharing their CV and it stops being served, someone deletes their account and their files are deleted with it. The owner's id is part of every upload's key, so the API can tell whose file it is just from the key."
+            "text": "Postgres and Valkey can't be reached from outside at all, and of MinIO only the folder with the sponsor logos is public. Everything people upload, like application files, CVs and profile photos, goes in and out through the API, never through a link to the storage. A link to a file works for whoever holds it, and it keeps working. When the API serves the file instead, it checks who is asking on every request, so a copied link is worthless to anyone else, and a change takes effect right away: someone stops sharing their CV and it stops being served, someone deletes their account and their files are deleted with it. The owner's id is part of the key of each of those files, so the API can tell whose it is just from the key."
           },
           {
             "type": "p",
-            "text": "One deployment serves exactly one hackathon: a second event is a second, completely separate copy of the stack, with its own database and secrets. That also means there's no multi-tenant code to get wrong."
+            "text": "One deployment serves one hackathon, year after year. Each edition has its own companies, projects, queues, tickets and schedule. When it closes it becomes read-only, and a trigger in the database makes sure of it, but its projects stay public and people keep their account for the next one. A different hackathon is a completely separate copy of the stack, with its own database and secrets."
           }
         ]
       },
@@ -175,7 +247,7 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "**One source of truth.** Postgres is the only thing that has to survive. Valkey runs with persistence switched off on purpose: if it dies, the background jobs tick again and the screens ask the database for fresh data, and nothing is lost. Even the queue of emails waiting to go out is just rows in Postgres, with their status, attempts and next try. Valkey only supplies the clock, and a cache that is allowed to vanish."
+            "text": "**One source of truth.** What has to survive is Postgres, plus the files people uploaded. Valkey runs with persistence switched off on purpose: if it dies, the screens ask the database for fresh data and nothing is lost. Even the queue of emails waiting to go out is just rows in Postgres, with their status, attempts and next try. Valkey only supplies the clock, and a cache that is allowed to vanish."
           },
           {
             "type": "p",
@@ -188,8 +260,15 @@ export const projects: Project[] = [
             "caption": "A team's path through judging. A person decides no-shows, never a timer"
           },
           {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-scan-offline.webp",
+            "alt": "The meal scanner on an iPhone after scanning a badge without a connection: the card says Saved on this device, and the sync button shows one scan pending.",
+            "caption": "A scan with no connection: saved on the device, and one pending at the top",
+            "plain": true
+          },
+          {
             "type": "p",
-            "text": "**Retries are safe.** Scanners keep working without a connection. A scan is saved on the device first, with an id of its own, and only then sent. It counts as done when the server confirms it has saved it. If the server doesn't answer, the scanner keeps the scan and tries again with the same id, and the server recognises the retry and returns the answer it already stored instead of counting it twice. If the server answers with an error (the record now conflicts with newer data, say), the operator sees why and can fix it."
+            "text": "**Retries are safe.** Scanners keep working without a connection. A meal, an activity or someone walking through the door is saved on the device first, with an id of its own, and only then sent. It counts as done when the server confirms it has saved it. If the server doesn't answer, the scanner keeps the scan and tries again with the same id, and the server recognises the retry and returns the answer it already stored instead of counting it twice. If the server answers with an error (the record now conflicts with newer data, say), the operator sees why and can fix it. Check-in works the other way round: it goes straight to the server, and it only waits on the device if there's no answer."
           },
           {
             "type": "p",
@@ -207,7 +286,7 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "That only applies to what everyone sees the same: the walls, the public schedule, the sponsors. The cached copy is dropped before the nudge goes out, so a screen that reacts to it can't read the old one, and the live queue's copy also expires by itself after two seconds, as a backstop. Anything personal, like your own place in the queue, is never cached."
+            "text": "That only applies to what a whole group of people sees the same: the walls, the schedule, the sponsors. The cached copy is dropped before the nudge goes out, so a screen that reacts to it can't read the old one, and the live queue's copy also expires by itself after two seconds, as a backstop. Your own place in the queue is never cached."
           },
           {
             "type": "figure",
@@ -217,7 +296,7 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "**The staff always get through.** When registration opens, hundreds of participants hit the app at once while a handful of staff are trying to check people in. Requests are sorted into four lanes before they reach any code: queue operators, judges and accreditation staff first, then sponsors and judge collaboration, then the public screens, then everyone else. A few slots are reserved so participants can't use them all up, and when it's really crowded it's the lowest lane that gets a polite \"try again\"."
+            "text": "**The staff always get through.** When doors open, hundreds of participants have the app in their hands while a handful of staff are trying to check people in. Requests are sorted into four lanes before they reach any route: the queue, check-in and the scanners first, then judging, companies, projects and applications, then the public pages and the screens, then everything else. A quarter of the slots is reserved for the first two lanes, and when it's really crowded it's the other two that get a polite \"try again\"."
           },
           {
             "type": "p",
@@ -230,7 +309,7 @@ export const projects: Project[] = [
         "blocks": [
           {
             "type": "p",
-            "text": "Tests run against a real Postgres and a real Valkey, not mocks, and there are 485 test files. The docs travel with the code, in the same commit as the change they describe."
+            "text": "Tests run against a real Postgres and a real Valkey, not mocks, and there are 1,098 test files. The docs travel with the code, in the same commit as the change they describe."
           },
           {
             "type": "p",
@@ -238,7 +317,18 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "There's also a file of lessons, with an entry for every time I had to correct a coding agent. It has 31 so far. I started keeping it after [Christian Palou and Xoel López](https://luma.com/olu663lb) explained the idea in their talk at Shipaton A Coruña."
+            "text": "There's also a file of lessons: when I correct a coding agent and the same thing could happen again, it goes in there. It has 64 so far, and 19 of them have become permanent rules of the repo. I started keeping it after [Christian Palou and Xoel López](https://luma.com/olu663lb) explained the idea in their talk at Shipaton A Coruña."
+          },
+          {
+            "type": "p",
+            "text": "The interface is documented in the same spirit. The [design system](https://os.hackudc.com/design-system) is part of the web app and anyone can read it: a page for every component, with live examples, when to use it and when not to. The agents read it from the terminal before they touch a screen."
+          },
+          {
+            "type": "figure",
+            "src": "/projects/hackos/media/now-design-system.webp",
+            "alt": "The Button page of the design system: the list of components on the left and, for each kind of button, a live example and when to use it.",
+            "caption": "The design system's page about buttons",
+            "plain": true
           }
         ]
       },
@@ -248,8 +338,8 @@ export const projects: Project[] = [
           {
             "type": "figure",
             "src": "/projects/hackos/media/commits-per-week.webp",
-            "alt": "Bar chart of commits per week from July to November. Peaks of about 310 in mid July, 390 in late August and 350 and 310 in mid October, with a quiet stretch in August.",
-            "caption": "Commits per week, July 3rd to November 7th"
+            "alt": "Bar chart of commits per week from July to December. Peaks of about 310 in mid July, 390 in late August, 350 in mid October and 410 in mid November. In December the weeks climb from 300 to 650.",
+            "caption": "Commits per week, July 3rd to December 23rd"
           },
           {
             "type": "p",
@@ -257,11 +347,11 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "August started slowly, with a quiet week in the middle, and ended with the biggest week of the whole project: scaling work for a 600-person event, TestFlight feedback on the schedule and, on August 26th, end-to-end tests for the event-day flows: check-in, scanners and the queue."
+            "text": "August started slowly, with a quiet week in the middle, and ended with what was then the biggest week of the project: scaling work for a 600-person event, TestFlight feedback on the schedule and, on August 26th, end-to-end tests for the event-day flows: check-in, scanners and the queue."
           },
           {
             "type": "p",
-            "text": "On September 15th I reset the database history and made the repo public. There's a clean production baseline now, and the migrations start again at 0001. The 117 old ones live in a folder that is never applied."
+            "text": "The app reached the App Store on September 8th. A week later, on the 15th, I reset the database history and made the repo public. There's a clean production baseline now, and the migrations start again at 0001. The 116 old ones live in a folder that is never applied."
           },
           {
             "type": "p",
@@ -269,15 +359,23 @@ export const projects: Project[] = [
           },
           {
             "type": "p",
-            "text": "October is where most of the work is, and there's a simple reason. Over the long weekend I went to an offsite with some of the GPUL volunteers, at Anceu Coliving, to plan next year and to push HackUDC 2027 forward ([I wrote about it on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7515500225038270464/)). I had access to an extra Claude Max 20x subscription there, and people around to test the Android app on real phones, which I can't do on my own because I don't own an Android device. The busiest day of the whole project, October 11th with 170 commits, was in the middle of that weekend, and it's when Live Activities started."
+            "text": "October was the first month close to a thousand commits, and there's a simple reason. Over the long weekend I went to an offsite with some of the GPUL volunteers, at Anceu Coliving, to plan next year and to push HackUDC 2027 forward ([I wrote about it on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7515500225038270464/)). I had access to an extra Claude Max 20x subscription there, and people around to test the Android app on real phones, which I can't do on my own because I don't own an Android device. The busiest day until December, October 11th with 170 commits, was in the middle of that weekend, and it's when Live Activities started."
           },
           {
             "type": "p",
-            "text": "On October 13th Devpost was retired, and the next day projects became a native part of hackOS: my own submission flow, with the editor, the gallery and the winners, on web and mobile at once. After that came the cleaning: an audit for dead code, no more N+1 queries, the Sonar cleanups, an accessibility audit and, in the last two days, untangling the API into shared helpers."
+            "text": "On October 13th Devpost was retired, and the next day projects became a native part of hackOS: my own submission flow, with the editor, the gallery and the winners, on web and mobile at once. After that came the cleaning: an audit for dead code, no more N+1 queries, the Sonar cleanups, an accessibility audit and untangling the API into shared helpers."
           },
           {
             "type": "p",
-            "text": "One more number: 1,023 of the commits are fixes and 635 are features. I'd rather not think about what that says."
+            "text": "The week of November 9th brought two of the biggest pieces: the help desk, and editions. Until then hackOS only knew about one hackathon. Now it knows about every year of it."
+          },
+          {
+            "type": "p",
+            "text": "December is the biggest month by far, 1,751 commits up to the 23rd, and most of it is for people who aren't participants: the company portal, the demo where judges practise, a schedule that staff edit on a calendar and new designs for every venue screen. The busiest day is now December 8th, with 288 commits. There's a launch film too, at the top of this page. It's in Spanish, but it's mostly hexagons falling on things."
+          },
+          {
+            "type": "p",
+            "text": "One more number: 1,757 of the commits are fixes and 1,183 are features. I'd rather not think about what that says."
           },
           {
             "type": "p",
@@ -303,73 +401,80 @@ export const projects: Project[] = [
       {
         "type": "image",
         "src": "/projects/hackos/media/now-cover.webp",
-        "caption": "hackOS on the web and on two phones: the participant's queue and the staff scanner"
+        "caption": "hackOS on the web and on two phones: the judging desk, a meal scan and a team being called"
+      },
+      {
+        "type": "video",
+        "src": "/projects/hackos/media/film.mp4",
+        "poster": "/projects/hackos/media/film-poster.webp",
+        "caption": "The launch film, 76 seconds, in Spanish"
       },
       {
         "type": "image",
         "src": "/projects/hackos/media/now-judging.webp",
-        "caption": "Judging on the web: the waiting room, the queue, the team presenting and the scoring form"
+        "caption": "Judging on the web: who is at the door, the queue, the team presenting and the scoring form"
       },
       {
         "type": "image",
         "src": "/projects/hackos/media/now-queue.webp",
-        "caption": "What a participant sees: their position in the queue and the room they will be called to"
+        "caption": "What a participant sees when their team is called: the room, and to wait outside"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackos/media/now-tv-live.webp",
+        "caption": "The everyday venue screen: the countdown, commits and pull requests, the most active projects and what's next"
       },
       {
         "type": "image",
         "src": "/projects/hackos/media/now-scanner.webp",
-        "caption": "The staff scanner, set up to serve meals"
+        "caption": "The staff scanner: how many people have checked in and how many are inside"
       },
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-needs-attention.webp",
-        "caption": "A scan the server rejected stays in the device queue, with the reason, for the operator to retry"
+        "src": "/projects/hackos/media/now-gallery.webp",
+        "caption": "The gallery, once submissions close, with the winners marked"
       },
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-review.webp",
-        "caption": "Reviewing an application: the CV, the answers, and the reviewer's score and notes side by side"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-live-activity.webp",
-        "caption": "A Live Activity on the lock screen, following a meal as it happens"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-wallet-pass.webp",
-        "caption": "The ticket as a Wallet pass"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-certificate.webp",
-        "caption": "A certificate of attendance, with a QR code to verify it"
-      },
-      {
-        "type": "image",
-        "src": "/projects/hackos/media/now-enterprises.webp",
-        "caption": "Sponsors: visibility, when they are revealed, their group and priority"
+        "src": "/projects/hackos/media/now-project.webp",
+        "caption": "A winning project in the app"
       },
       {
         "type": "image",
         "src": "/projects/hackos/media/now-schedule-admin.webp",
-        "caption": "Managing the schedule: which items need a scan and which get a Live Activity"
+        "caption": "The schedule on a calendar, the way staff edit it"
       },
       {
         "type": "image",
         "src": "/projects/hackos/media/now-schedule-en.webp",
-        "caption": "The schedule in the app, in English"
+        "caption": "The schedule in the app"
       },
       {
         "type": "image",
-        "src": "/projects/hackos/media/now-schedule-es.webp",
-        "caption": "The same schedule, in Spanish"
+        "src": "/projects/hackos/media/now-queues.webp",
+        "caption": "Every judging room at once, for whoever is running the queues"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackos/media/now-ticket.webp",
+        "caption": "The ticket, one tap away from Apple Wallet"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackos/media/now-stats.webp",
+        "caption": "Live statistics: people checked in, people inside and meals served"
+      },
+      {
+        "type": "image",
+        "src": "/projects/hackos/media/now-help-request.webp",
+        "caption": "A help request, from the team's side"
       }
     ],
     "year": 2026,
     "featured": true,
     "url": "https://os.hackudc.com"
   },
+
   {
     slug: 'hackudc-2027',
     title: 'HackUDC 2027 website and identity',

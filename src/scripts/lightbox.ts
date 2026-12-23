@@ -2,6 +2,7 @@ export interface LightboxItem {
   type: string;
   src: string;
   caption?: string;
+  poster?: string;
   width?: number;
   height?: number;
 }
@@ -90,6 +91,7 @@ export function setupLightbox(dialog: HTMLDialogElement, items: LightboxItem[], 
     natural = w && h ? { w, h } : null;
 
     if (el instanceof HTMLVideoElement) {
+      if (item.poster) el.poster = item.poster;
       el.controls = true;
       el.autoplay = true;
       el.muted = true;

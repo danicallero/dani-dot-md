@@ -20,7 +20,7 @@ import LightboxDialog from './LightboxDialog.astro';
   if (dialog && triggers.length) {
     const items: LightboxItem[] = triggers.map((el) => {
       if (el instanceof HTMLButtonElement) {
-        return { type: el.dataset.lbType || 'image', src: el.dataset.lbSrc!, caption: el.dataset.lbCaption || '' };
+        return { type: el.dataset.lbType || 'image', src: el.dataset.lbSrc!, caption: el.dataset.lbCaption || '', poster: el.dataset.lbPoster };
       }
       const img = el as HTMLImageElement;
       const caption = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim();
