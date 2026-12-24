@@ -1,155 +1,122 @@
 ---
 title: "Organizing an event for 600 people without dying in the attempt: the tech behind HackUDC"
-description: "Notes from my first talk, at CoruñaWTF: how HackUDC went from five tools to one platform, and how we get 600 people through a door."
+description: "My first talk, at CoruñaWTF, turned into a post: how HackUDC went from five tools to one platform, and how we get 600 people through a door."
 date: 2026-11-07
 tags: ["Talk", "HackUDC", "hackOS"]
-share: /blog/organizing-an-event-for-600-people/media/share.webp
+share: share.webp
 gallery:
-  - type: image
-    src: /blog/organizing-an-event-for-600-people/media/talk-wifi-slide.webp
+  - src: talk-wifi-slide.webp
     caption: The "what if the wifi drops" slide
-  - type: image
-    src: /blog/organizing-an-event-for-600-people/media/talk-stage.webp
+  - src: talk-stage.webp
     caption: At CoruñaWTF, on the "before" slide
 ---
 
-I gave my first talk on October 29th, at CoruñaWTF. I'd been sitting in the audience at other people's talks for years, and [Andrea Magán Rey](https://www.linkedin.com/in/andreamaganrey) roped me into giving one about HackUDC. It went better than I could have asked for. I liked telling people what's under the hood, and I liked the questions afterwards, and the chats with everyone who came up to me, even more.
+On October 29th I gave my first talk, at CoruñaWTF. I'd been sitting in the audience at other people's talks for years, until [Andrea Magán Rey](https://www.linkedin.com/in/andreamaganrey) roped me into giving one about HackUDC, and it went better than I could have asked for. I liked telling people what's under the hood, and I liked the questions afterwards and the chats with everyone who came up to me even more.
 
-I gave it in Spanish, so the slides are in Spanish too. If you want to follow along, [download the deck](/blog/organizing-an-event-for-600-people/slides-es.pdf). What follows is the same story in English.
+I gave it in Spanish, so the slides are in Spanish too, and you can [download the deck](/blog/organizing-an-event-for-600-people/slides-es.pdf) if you want to follow along. This is more or less what I told them, in English.
 
-## The weekend that needs a lot of plumbing
+## What we have to organize
 
-HackUDC is a hackathon: teams of up to four build a project over a weekend, either from a challenge set by a sponsor or from their own idea, and judges pick the winners. Simple on paper. In practice the doors are open for 48 hours, around 600 people need to eat, activities run in parallel, and more than 150 projects have to get in front of the judges.
+HackUDC is a hackathon where teams of up to four people build a project over a weekend, either from a challenge set by a sponsor or from their own idea, and some judges pick the winners. It sounds simple, but the doors are open for 48 hours, around 600 people need to eat, there are several activities at the same time and more than 150 projects have to get in front of the judges.
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-3.webp" alt="Slide listing what makes HackUDC complicated: doors open for 48 hours, meals for about 600 people, parallel activities and more than 150 projects to evaluate." loading="lazy" />
-  <figcaption>Why this is a complicated event</figcaption>
-</figure>
+![Slide listing what makes HackUDC complicated: doors open for 48 hours, meals for about 600 people, parallel activities and more than 150 projects to evaluate.](slide-3.webp)
+*Why this is a complicated event*
 
-And it keeps growing. We went from about 55 participants in the first edition to 437 in 2026, and the goal for 2027 is 500.[^1] (The 2023 and 2024 numbers are approximate.)
+It also keeps growing. We went from about 55 participants in the first edition to 437 in 2026, and the goal for 2027 is 500[^1] (the numbers for 2023 and 2024 are approximate).
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-4.webp" alt="Bar chart of participants per edition: about 55 in 2023, 150 in 2024, 304 in 2025, 437 in 2026 and a target of 500 for 2027." loading="lazy" />
-  <figcaption>From about 55 participants to 437 in four editions</figcaption>
-</figure>
+![Bar chart of participants per edition: about 55 in 2023, 150 in 2024, 304 in 2025, 437 in 2026 and a target of 500 for 2027.](slide-4.webp)
+*From about 55 participants to 437 in four editions*
 
 ## Five logins for one event
 
-Before hackOS, every job had its own tool. The organizers kept the run of show and the internal schedules in Google Sheets. Directus held the schedules, challenges and sponsors that go on the screens and the website. The judges had FastTrack, for judging and for checking the queues, which is the one I wrote in three nights during the last edition. The staff had their own app for registrations, entries and exits, and meals. And the sign-up numbers and the rest of the KPIs lived in Grafana.
+Before hackOS, we had a different tool for every job. The organizers kept the run of show and the internal schedules in Google Sheets, while the schedules, challenges and sponsors that go on the screens and the website were in Directus. The judges had FastTrack, which is the one I wrote the queue for in three nights during the last edition, the staff had their own app for registrations, entries, exits and meals, and the sign-up numbers and the rest of the KPIs lived in Grafana.
 
-That's five logins for one event. The slide has an exploding head emoji on it, which about sums it up. Worse, the same data, schedules and challenges, was being typed in more than one place.
+That makes five logins for a single event (the slide has an exploding head emoji on it), and we were also typing the same schedules and challenges in more than one place.
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-7.webp" alt="Five boxes, one per tool, each behind its own lock. Arrows mark schedules and challenges being written twice." loading="lazy" />
-  <figcaption>Before: one tool per job</figcaption>
-</figure>
+![Five boxes, one per tool, each behind its own lock. Arrows mark schedules and challenges being written twice.](slide-7.webp)
+*Before: one tool per job*
 
-hackOS is our answer: one platform, one login. There's a web app for profiles, the admin panel and the TVs, a mobile app for profiles and the staff scanner, and RFID self-service points for entries and exits.[^2] The web and the mobile app talk to the API in real time. The API runs in the foreground, and a worker takes care of whatever can wait in the background. Underneath, PostgreSQL is the source of truth, Valkey handles real time and the clock, and MinIO (S3) stores files and images.
+hackOS is our attempt to put all of that behind a single login. There's a web app for profiles, the admin panel and the TVs, a mobile app for profiles and the staff scanner, and RFID self-service points for entries and exits.[^2] The web and the mobile app talk to the API in real time, and a worker takes care of whatever can wait in the background. Underneath, PostgreSQL is the source of truth, Valkey handles real time and the clock, and MinIO (S3) stores files and images.
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-8.webp" alt="Architecture diagram: web, mobile app and RFID self-service, this last one in a dashed box, on top of an API and a worker, backed by PostgreSQL, Valkey and MinIO." loading="lazy" />
-  <figcaption>Now: one platform</figcaption>
-</figure>
+![Architecture diagram: web, mobile app and RFID self-service, this last one in a dashed box, on top of an API and a worker, backed by PostgreSQL, Valkey and MinIO.](slide-8.webp)
+*Now: one platform*
 
 ## The queue at the door
 
-Once the doors open there are two things to get right: nobody should be stuck in a queue, and everybody should know what's going on. Let's start with the queue, since it's the first thing anyone meets.
+Once the doors open we have two worries: that nobody gets stuck in a queue, and that everybody knows what's going on. I'll start with the queue, since it's the first thing you'll meet if you come.
 
-The goal is to check each person in within seconds, in three steps.
+We want to check each person in within seconds. First we scan your ticket, which is a pass with a QR code for Apple Wallet or Google Wallet. If we change a date, the style or anything else, it updates on your phone without you doing anything,[^3] and if we revoke it from the server, it expires and its QR stops working. Passes were my rabbit hole of the last edition, by the way, and I [wrote about it](/blog/behind-the-scenes-hackudc-2026).
 
-First you scan the ticket. It's a Wallet pass with a QR code, for Apple and for Google Wallet, and the pass generates and manages itself. If we change a date, some info, the style or anything else, it updates on the phone without anyone doing anything.[^3] If we revoke one from the server, it expires and its QR stops working. Passes were the rabbit hole of the last edition, by the way, and I [wrote about it](/blog/behind-the-scenes-hackudc-2026).
+![Slide about the Wallet pass: it updates itself and can be invalidated from the server. Phones show the pass.](slide-12.webp)
+*The pass updates itself and can be revoked from the server*
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-12.webp" alt="Slide about the Wallet pass: it updates itself and can be invalidated from the server. Phones show the pass." loading="lazy" />
-  <figcaption>The pass updates itself and can be revoked from the server</figcaption>
-</figure>
+Then your profile comes up, and everything the volunteer needs fits on one screen: name, ID number, shirt size, and any allergies or food notes.
 
-Then the profile. Everything fits on one screen: name, ID number, shirt size, and any allergies or food notes.
+![Slide: the whole profile on one screen, with a phone showing a person's details and dietary restrictions.](slide-14.webp)
+*The whole profile on one screen*
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-14.webp" alt="Slide: the whole profile on one screen, with a phone showing a person's details and dietary restrictions." loading="lazy" />
-  <figcaption>The whole profile on one screen</figcaption>
-</figure>
+And last, we give you an NFC wristband linked to your profile, which is your accreditation for the rest of the weekend.[^4] The same wristbands work over RFID at the self-service points.
 
-And last, the badge. Each person gets an NFC wristband linked to their profile, and from then on the wristband is their accreditation.[^4] The same wristbands work over RFID at the self-service points.
+![Slide: the wristbands work with RFID. A wristband next to a phone that is ready to scan.](slide-17.webp)
+*The NFC wristband is the accreditation*
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-17.webp" alt="Slide: the wristbands work with RFID. A wristband next to a phone that is ready to scan." loading="lazy" />
-  <figcaption>The NFC wristband is the accreditation</figcaption>
-</figure>
+We scan meals and activities too. The first scan is accepted on its own, and if someone scans a second time the app warns the staff member, who decides whether to let it pass.[^5]
 
-Meals and activities get scanned too. The first scan is accepted on its own. If someone scans a second time, the app warns the staff member, and they decide whether to let it pass.[^5]
-
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-18.webp" alt="Slide: activity scanning. The first scan is accepted; a repeated scan shows a warning and the staff decides whether to allow it." loading="lazy" />
-  <figcaption>First scan accepted, repeated scan flagged</figcaption>
-</figure>
+![Slide: activity scanning. The first scan is accepted; a repeated scan shows a warning and the staff decides whether to allow it.](slide-18.webp)
+*First scan accepted, repeated scan flagged*
 
 ## And if the wifi dies?
 
-Funnily enough, that's the slide that ended up in the photo above. The question is what happens when the wifi goes down, or the server does.
+Funnily enough, that's the slide that ended up in the photo above. The wifi can go down in the middle of everything, and so can the server, and we still have to let people in and feed them.
 
-A scan never goes straight to the server. The scanner saves it to a local queue first and then tries to upload that record. The server has to acknowledge that it received it and saved it to the database, and only then is the scanner happy. If the server doesn't answer, or it's down, the device keeps the record and tries to send it again until it's reconciled.[^7] If the server does answer, but with an error, because the record can't be saved (maybe it now conflicts with newer data), the scanner shows the operator an error message, and they can try to fix it on their own.
+That's why a scan never goes straight to the server. The scanner saves it to a local queue first and then tries to upload it, and it isn't happy until the server confirms that it has saved it to the database. If the server doesn't answer, the device keeps the record and tries again until they agree.[^7] If the server does answer but with an error, because the record can't be saved (maybe it conflicts with newer data), the scanner shows a message to the person holding it, so they can try to fix it on their own.
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-19.webp" alt="Diagram: three scanners write to a local queue before talking to the server, showing the cases where the server answers OK, does not respond, or returns an error." loading="lazy" />
-  <figcaption>Saved locally first, then confirmed by the server</figcaption>
-</figure>
+![Diagram: three scanners write to a local queue before talking to the server, showing the cases where the server answers OK, does not respond, or returns an error.](slide-19.webp)
+*Saved locally first, then confirmed by the server*
 
 ## Who was actually there
 
-Everything we scan, at the door, at meals and at activities, adds up to an estimated presence for each person. Students need that to justify their ECTS credits. At the end the platform issues certificates, and anyone can verify them.[^8]
+With everything we scan, at the door, at meals and at activities, we can estimate how long each person was there, which students need to justify their ECTS credits. At the end the platform issues the certificates, and anyone can verify them.[^8]
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-20.webp" alt="Diagram: scans at the door, meals and activities combine into an estimated presence, used to justify ECTS credits." loading="lazy" />
-  <figcaption>Door, meals and activities become an estimated presence</figcaption>
-</figure>
+![Diagram: scans at the door, meals and activities combine into an estimated presence, used to justify ECTS credits.](slide-20.webp)
+*Door, meals and activities become an estimated presence*
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-21.webp" alt="Slide: a laptop showing a certificate of attendance with a QR code for verification." loading="lazy" />
-  <figcaption>Certificates can be verified</figcaption>
-</figure>
+![Slide: a laptop showing a certificate of attendance with a QR code for verification.](slide-21.webp)
+*Certificates can be verified*
 
 ## Nobody shouting team names
 
-The other half is information. The schedule is live on every screen and on your phone, and Live Activities keep the event on the iPhone lock screen so nobody misses anything.[^9]
+As for knowing what's going on, the schedule is live on every screen and on your phone, and if you have an iPhone, Live Activities keep the event on your lock screen so you don't miss anything.[^9]
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-23.webp" alt="Slide: Live HackUDC, the schedule live on every screen. A laptop shows the calendar, another one the view for the TVs, with a 36-hour countdown, and a phone shows the list." loading="lazy" />
-  <figcaption>The schedule, live on every screen</figcaption>
-</figure>
+![Slide: Live HackUDC, the schedule live on every screen. A laptop shows the calendar, another one the view for the TVs, with a 36-hour countdown, and a phone shows the list.](slide-23.webp)
+*The schedule, live on every screen*
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-24.webp" alt="Slide: the Live Activity of a meal on three iPhones: small and expanded at the top of the home screen, and on the lock screen. It shows the time left and how many people have been scanned." loading="lazy" />
-  <figcaption>Live Activities on the lock screen</figcaption>
-</figure>
+![Slide: the Live Activity of a meal on three iPhones: small and expanded at the top of the home screen, and on the lock screen. It shows the time left and how many people have been scanned.](slide-24.webp)
+*Live Activities on the lock screen*
 
-For judging, there's a panel to run the queue, and teams get a turn alert on their phone, so nobody has to go around shouting names.
+For judging there's a panel to run the queue, and teams get an alert on their phone when it's their turn, so nobody has to go around the building shouting names.
 
-<figure>
-  <img src="/blog/organizing-an-event-for-600-people/media/slide-25.webp" alt="Slide: the judging panel on a laptop and the turn alert on phones." loading="lazy" />
-  <figcaption>The judging panel and the turn alert</figcaption>
-</figure>
+![Slide: the judging panel on a laptop and the turn alert on phones.](slide-25.webp)
+*The judging panel and the turn alert*
 
-## That's the talk
+## Thank you
 
-Thanks to everyone who came, both the ones curious about the topic and the ones who came to support me, and to CoruñaWTF for having me. [hackOS](/projects/hackos) is the platform behind HackUDC 2027, which I'm co-directing this year, and the [website and identity for the edition](/projects/hackudc-2027) are the other half of what we're building.
+Thanks to everyone who came, both the ones who were curious about the topic and the ones who came to support me, and to CoruñaWTF for having me. If you want to know more, I've written about [hackOS](/projects/hackos), the platform behind HackUDC 2027 (which I'm co-directing this year), and about [the website and identity](/projects/hackudc-2027) of the edition.
 
 <p><a class="button" href="/blog/organizing-an-event-for-600-people/slides-es.pdf" download="HackUDC-Organizar-un-evento-para-600-personas.pdf">Download the slides (PDF, in Spanish, 2.9 MB)</a></p>
 
-[^1]: By the end of November we had almost 600 applications, after barely three weeks. [They don't all fit in the auditorium](/blog/the-trip-that-changed-my-life).
+[^1]: By the end of November we had almost 600 applications, after barely three weeks, and [they don't all fit in the auditorium](/blog/the-trip-that-changed-my-life).
 
-[^2]: The dashed box in the diagram below. It wasn't built when I gave the talk and it still isn't: at the door, someone from the staff reads your wristband with a phone.
+[^2]: That's the dashed box in the diagram below, because it wasn't built when I gave the talk. It still isn't, so at the door someone from the staff reads your wristband with a phone.
 
-[^3]: In July they didn't. The address inside each Apple pass had one `/v1` too many, so every phone was calling `/v1/v1` and getting a 404.
+[^3]: Back in July they didn't, because the address inside each Apple pass had one `/v1` too many and every phone was getting a 404.
 
-[^4]: In the original plan this was a card with a QR code. The app only learned to read these wristbands on October 2nd.
+[^4]: In the original plan this was a card with a QR code. The app only learned to read these wristbands at the beginning of October.
 
-[^5]: Until December 22nd there was a hole here. If two scanners served the same person while both were offline, the second serving was refused when the connection came back and never got recorded. Now it's saved, with a mark.
+[^5]: Until December there was a hole here. If two scanners served the same person while both were offline, the second serving was refused when the connection came back and never got recorded. Now it's saved, with a mark.
 
-
-[^7]: I fixed something in here on the day of the talk. If the server took a scan and then went quiet, the scanner just sat there waiting. The five-second limit went in at 12:48.
+[^7]: I fixed something in here on the very day of the talk. If the server took a scan and then went quiet, the scanner just sat there waiting, and now it gives up after five seconds.
 
 [^8]: The certificates were a week old when I showed them. The one on the slide is mine, for taking part in "HackUDC 2027 development", with a made-up ID number.
 
-[^9]: I'd started on these 18 days before, on October 11th. Android has its own version since that same day. The one on the slide is what the staff see during a meal.
+[^9]: I had started on these less than three weeks before the talk. Android has its own version too, and the one on the slide is what the staff see during a meal.

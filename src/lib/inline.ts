@@ -1,4 +1,4 @@
-import { fullSize } from './full-size';
+import { fullSize } from './full-size.mjs';
 
 /**
  * A tiny inline-markdown renderer for text written in data files: [text](url) links, `code`,

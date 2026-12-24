@@ -1,5 +1,7 @@
 ---
 import { site, nav } from '../data/site';
+import { shortDate } from '../lib/dates';
+import { lastCommit } from '../lib/last-commit';
 import Garden from './Garden.astro';
 import Icon from './Icon.astro';
 import SocialLinks from './SocialLinks.astro';
@@ -27,7 +29,10 @@ const { markdown } = Astro.props;
       <a href="/rss.xml"><Icon name="rss" />RSS</a>
       <a href="/daniel-callero-public-key.asc"><Icon name="key" />PGP key</a>
     </nav>
-    <p class="copyright">© {new Date().getFullYear()} {site.name}</p>
+    <p class="copyright">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      {lastCommit && <span>Last commit <a class="inline-link" href={lastCommit.href}>{lastCommit.short}</a> on {shortDate(lastCommit.date)}</span>}
+    </p>
   </div>
 </footer>
 

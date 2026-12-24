@@ -4,13 +4,12 @@ import EntryList from '../components/EntryList.astro';
 import Icon from '../components/Icon.astro';
 import Portrait from '../components/Portrait.astro';
 import SocialLinks from '../components/SocialLinks.astro';
-import { projects } from '../data/projects';
 import { site } from '../data/site';
 import { postEntry, projectEntry } from '../lib/entries';
-import { publishedPosts } from '../lib/posts';
+import { publishedPosts, publishedProjects } from '../lib/content';
 
-const featured = projects.filter((p) => p.featured);
-const posts = (await publishedPosts()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
+const featured = (await publishedProjects()).filter((p) => p.data.featured);
+const posts = (await publishedPosts()).slice(0, 3);
 ---
 
 <BaseLayout markdown="/llms-full.txt">
@@ -19,9 +18,9 @@ const posts = (await publishedPosts()).sort((a, b) => b.data.date.getTime() - a.
       <div>
         <h1 class="display">Daniel Callero Costales</h1>
         <p class="page-lead">
-          I study Computer Science at the Universidade da Coruña and make web and mobile apps, mostly for
-          <a class="inline-link" href="https://hackudc.com" rel="noopener">HackUDC</a>, the hackathon I'm co-directing this year. Right now I'm
-          working on <a class="inline-link" href="/projects/hackos/">hackOS</a>, the platform we'll run it on in February.
+          I'm a Computer Science student at the Universidade da Coruña, and I spend most of my free time making web and mobile apps for
+          <a class="inline-link" href="https://hackudc.com" rel="noopener">HackUDC</a>, the hackathon I'm co-directing this year. The one
+          keeping me busy right now is <a class="inline-link" href="/projects/hackos/">hackOS</a>, the platform we'll run the whole event on in February.
         </p>
         <div class="hero-foot">
           <p class="facts"><span><Icon name="pin" />{site.location}</span></p>

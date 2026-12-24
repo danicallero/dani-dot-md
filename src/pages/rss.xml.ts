@@ -1,14 +1,12 @@
 import rss from '@astrojs/rss';
-import { publishedPosts } from '../lib/posts';
+import { publishedPosts } from '../lib/content';
 import { site } from '../data/site';
 
 export async function GET(context: { site: URL }) {
-  const posts = (await publishedPosts()).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-  );
+  const posts = await publishedPosts();
   return rss({
     title: `${site.domain}, blog`,
-    description: 'Notes by Daniel Callero Costales.',
+    description: 'What Daniel Callero Costales writes about HackUDC, organizing events and the software behind them.',
     site: context.site,
     items: posts.map((p) => ({
       title: p.data.title,

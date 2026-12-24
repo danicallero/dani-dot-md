@@ -1,23 +1,23 @@
 ---
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
-import type { CollectionEntry } from 'astro:content';
 import { breadcrumbs, ogKey, ogUrl } from '../../lib/seo';
 import { site } from '../../data/site';
 import { render } from 'astro:content';
-import { publishedPosts } from '../../lib/posts';
+import { components } from '../../components/mdx';
+import { coverOf, galleryOf, publishedPosts, type Post } from '../../lib/content';
 import { longDate } from '../../lib/dates';
 import { readingTime } from '../../lib/reading-time';
 
 export async function getStaticPaths() {
-  const posts = (await publishedPosts()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  const posts = await publishedPosts();
   return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
 }
 
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
-const neighbour = (p?: CollectionEntry<'blog'>) =>
-  p && { href: `/blog/${p.id}/`, title: p.data.title, image: p.data.gallery?.find((g) => g.type === 'image')?.src };
-const { title, description, date, tags, gallery } = post.data;
+const neighbour = (p?: Post) =>
+  p && { href: `/blog/${p.id}/`, title: p.data.title, image: coverOf(p) };
+const { title, description, date, tags } = post.data;
 const url = new URL(`/blog/${post.id}/`, site.url).href;
 const jsonLd = [
   {
@@ -54,13 +54,13 @@ const jsonLd = [
   parent={{ href: '/blog/', label: 'Blog' }}
   lead={description}
   date={{ text: longDate(date), datetime: date.toISOString() }}
-  time={readingTime(post.body ?? '')}
+  time={readingTime(post.body)}
   tags={tags}
-  gallery={gallery}
+  gallery={galleryOf(post)}
   transitionName={post.id}
   toc={headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }))}
   newer={neighbour(newer)}
   older={neighbour(older)}
 >
-  <Content />
+  <Content components={components} />
 </ReadingLayout>

@@ -1,6 +1,6 @@
 /**
- * Turns Markdown footnotes ([^1]) into margin notes: the text of each one moves next to its number,
- * with the same markup project pages use, and the list at the end goes away.
+ * Turns footnotes ([^1], or ^[a note] through remark-writing) into margin notes: the text of each one moves next to its number,
+ * and the list at the end goes away.
  */
 const isElement = (node, name) => node.type === 'element' && (!name || node.tagName === name);
 const has = (node, prop) => isElement(node) && node.properties?.[prop] !== undefined;
@@ -32,6 +32,9 @@ export default function rehypeNotes() {
       const ref = isElement(node, 'sup') && node.children.find((child) => has(child, 'dataFootnoteRef'));
       if (!ref) return;
       n += 1;
+      // A picture at the end of a note goes under the way back, which belongs to the last line of text.
+      const words = [...notes.get(ref.properties.href.slice(1))];
+      const picture = isElement(words.at(-1), 'img') ? [words.pop()] : [];
       const el = (tagName, properties, children) => ({ type: 'element', tagName, properties, children });
       const text = (value) => ({ type: 'text', value });
       parent.children.splice(
@@ -41,9 +44,10 @@ export default function rehypeNotes() {
         el('small', { className: ['note'], id: `note-${n}` }, [
           el('span', { className: ['note-number'] }, [text(`${n}.`)]),
           text(' '),
-          ...notes.get(ref.properties.href.slice(1)),
+          ...words,
           text('\u00a0'),
           el('a', { className: ['note-back'], href: `#ref-${n}`, ariaLabel: 'Back to the text' }, []),
+          ...picture,
         ]),
       );
     });

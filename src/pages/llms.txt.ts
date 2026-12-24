@@ -1,10 +1,9 @@
 import { textFile } from '../lib/text-file';
-import { publishedPosts } from '../lib/posts';
-import { projects } from '../data/projects';
+import { publishedPosts, publishedProjects } from '../lib/content';
 import { site } from '../data/site';
 
 export async function GET() {
-  const posts = (await publishedPosts()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  const posts = await publishedPosts();
   const line = (title: string, path: string, desc?: string) =>
     `- [${title}](${site.url}${path})${desc ? `: ${desc}` : ''}`;
 
@@ -22,7 +21,7 @@ export async function GET() {
     line('RSS feed', '/rss.xml'),
     '',
     '## Projects',
-    ...projects.map((p) => line(p.title, `/projects/${p.slug}.md`, p.description)),
+    ...(await publishedProjects()).map((p) => line(p.data.title, `/projects/${p.id}.md`, p.data.description)),
     '',
     '## Blog',
     ...posts.map((p) => line(p.data.title, `/blog/${p.id}.md`, p.data.description)),

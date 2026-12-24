@@ -1,0 +1,77 @@
+---
+title: "HackUDC 2026 website"
+description: "The website of HackUDC 2026, which began as a COMING SOON in August and was still getting logos on the day of the event."
+year: 2025
+tags: ["Astro", "React", "Tailwind CSS", "TypeScript"]
+github: https://github.com/gpul-org/hackudc-2026
+url: https://hackudc2026.gpul.org
+share: share.webp
+gallery:
+  - src: home.webp
+    caption: "The front page"
+  - src: gallery.webp
+    caption: "The photo gallery"
+  - src: schedule.webp
+    caption: "The schedule"
+  - src: collaborators.webp
+    caption: "The collaborators"
+  - src: phone-numbers.webp
+    caption: "The introduction on a phone"
+  - src: phone-steps.webp
+    caption: "The step by step guide on a phone"
+highlights:
+  - "First version in August 2025, last change on March 3rd, 2026"
+  - "Made by several people at GPUL"
+  - "Schedule, photo gallery, FAQ, a step by step guide and pages for mentors and sponsors"
+  - "Registration closed 18 days before the event, with every place taken"
+  - "Still online at hackudc2026.gpul.org, with the code under the MIT license"
+---
+
+This was the website of HackUDC 2026, the hackathon we held at the computer science faculty in A Coruña from February 27th to March 1st. We made it between several people at GPUL. [Jorge Teixeira](https://jorge.md) put up the first version in August 2025, a single screen that said COMING SOON, and I turned up in September to fix the favicon and ended up staying until the last logo.
+
+## Amber on black
+
+That first screen had amber letters on black, the lines of an old monitor and a HackUDC video playing behind, and the front page kept that look until the end.
+
+![Front page of HackUDC 2026: the logo in yellow, the dates, an Event info button and, behind them, a very dark video of two hands typing on a laptop.](home.webp)
+*The front page, as it stayed*
+
+From there it grew one page at a time. The first was the one for sponsors, and then came the FAQ,^[When I translated it into English, the first answer still said Friday, February 21st, which in 2026 was a Saturday.] a step by step guide, a page for mentors, the schedule, the photo gallery and the legal pages.
+
+![The Gallery section, with a large group photo in the faculty auditorium and part of two other photos at the sides.](gallery.webp)
+*The gallery. The photos are from the 2025 edition*
+
+The languages are the part we left half done. Only the legal pages and the general information are also in Spanish, and although the home and sponsors pages were translated into Galician, that branch was never merged.
+
+![The site on a phone: over 400 participants, 36 hours, over 8,000 euros in prizes, 100% open source, and the section What is HackUDC?](phone-numbers.webp)
+*The numbers and the introduction*
+![The site on a phone: What you need to know, with the steps The Team, The Idea, Code and Submit.](phone-steps.webp)
+*The step by step guide*
+
+## The button
+
+If you want to know how the edition went, you only have to follow the button on the front page. In August there were three (join the crew, enter the waitlist and become a sponsor), in November the waitlist became REGISTER NOW, and in January it got a red LAST CALL! sticker. On February 9th, with every place taken and 18 days to go, I changed it to EVENT INFO.
+
+That took you to a second site that we put up in February for the weekend itself, with a countdown, the wifi, the schedule and a version for the TVs. It read everything from a Directus panel, so we could change a time without touching any code. In the last three days we split its schedule by day, added a filter and marked whatever was already over.
+
+## The other schedule
+
+I had already made a schedule for the main site in October, with a yellow dot where each thing starts and a red square where it ends. For four days in November our draft of the home page had cards leading to it, but then the guide took their place and the cards moved to a file that no page ever used.
+
+![Schedule page with Friday and Saturday on a vertical line. The showers card is open and runs from 11:00 to 18:00.](schedule.webp)
+*The schedule, with the showers open*
+
+So the page is online, but nothing on the site links to it. [Here it is](https://hackudc2026.gpul.org/schedule/), so at least somebody sees it. Just don't plan your evening with it, because according to that page the opening ceremony and the dinner are both at 19:00.
+
+## Logos until the last day
+
+From late January I did little else but logos: ten pull requests in six weeks, each one with a file placed by hand, and each one meaning that we had to publish the whole site again. The science museums' logo went up on the Friday of the event, about two hours before check-in, and I committed the last one, Slimbook, four minutes before the opening ceremony. That one didn't go online until the hackathon was over (sorry, Slimbook).
+
+![The Collaborators section, with sixteen logos on a dark background. Slimbook is the last one.](collaborators.webp)
+*The collaborators. Slimbook is the last one, bottom right*
+
+## What's different in 2027
+
+You can probably guess the first thing we changed. On the [2027 site](/projects/hackudc-2027) the sponsor logos aren't in the code, and the page asks [hackOS](/projects/hackos) for them when you open it. The home page has its Spanish, English and Galician in one file, and TypeScript complains if a text is missing in any of them. The legal pages, which in 2026 took us over two months, were there on the second day in all three languages.
+
+If you'd like to know what was going on behind the website, I wrote about it in [the post about organizing HackUDC 2026](/blog/behind-the-scenes-hackudc-2026).

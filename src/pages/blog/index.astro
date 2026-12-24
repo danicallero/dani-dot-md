@@ -3,17 +3,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
 import Icon from '../../components/Icon.astro';
 import { postEntry } from '../../lib/entries';
-import { publishedPosts } from '../../lib/posts';
+import { publishedPosts } from '../../lib/content';
 
-const posts = (await publishedPosts()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const posts = await publishedPosts();
 ---
 
-<BaseLayout title="Blog" description="Notes on events and software, by Daniel Callero Costales.">
+<BaseLayout title="Blog" description="What Daniel Callero Costales writes about HackUDC, organizing events and the software behind them.">
   <div class="container">
     <header class="page-head with-action">
       <div>
         <h1 class="display">Blog</h1>
-        <p class="page-lead">Notes on events and software.</p>
+        <p class="page-lead">Long posts about the things that have kept me busy for months, mostly HackUDC.</p>
       </div>
       <a class="button" href="/rss.xml"><Icon name="rss" />RSS</a>
     </header>

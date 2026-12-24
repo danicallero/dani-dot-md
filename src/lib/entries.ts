@@ -1,7 +1,6 @@
-import type { CollectionEntry } from 'astro:content';
-import { coverOf, type Project } from '../data/projects';
+import { coverOf, type Post, type Project } from './content';
 import { shortDate } from './dates';
-import { projectReadingTime, readingTime } from './reading-time';
+import { readingTime } from './reading-time';
 
 /** One row of a list of projects or posts. */
 export interface Entry {
@@ -15,22 +14,16 @@ export interface Entry {
   image?: string;
 }
 
-export const projectEntry = (p: Project): Entry => ({
-  href: `/projects/${p.slug}/`,
-  name: p.slug,
-  title: p.title,
-  desc: p.description,
-  date: String(p.year),
-  time: projectReadingTime(p),
-  image: coverOf(p),
+/** What every list, card and link between pages shows of a post or a project. */
+const entry = (e: Post | Project, date: string): Entry => ({
+  href: `/${e.collection}/${e.id}/`,
+  name: e.id,
+  title: e.data.title,
+  desc: e.data.description ?? '',
+  date,
+  time: readingTime(e.body),
+  image: coverOf(e),
 });
 
-export const postEntry = ({ id, data, body }: CollectionEntry<'blog'>): Entry => ({
-  href: `/blog/${id}/`,
-  name: id,
-  title: data.title,
-  desc: data.description,
-  date: shortDate(data.date),
-  time: readingTime(body ?? ''),
-  image: data.gallery?.find((g) => g.type === 'image')?.src,
-});
+export const projectEntry = (p: Project) => entry(p, String(p.data.year));
+export const postEntry = (p: Post) => entry(p, shortDate(p.data.date));

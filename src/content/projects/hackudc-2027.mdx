@@ -1,0 +1,142 @@
+---
+title: "HackUDC 2027 website and identity"
+description: "What HackUDC 2027 looks like: the drawings, inspired by A Coruña, the website, and the design system that hackOS got out of it."
+year: 2026
+order: 2
+featured: true
+tags: ["Astro", "Tailwind CSS", "Brand design", "React", "TypeScript"]
+github: https://github.com/gpul-org/hackudc-2027
+url: https://hackudc.com
+share: share.webp
+gallery:
+  - src: hero.webp
+    caption: "The front page since December 11th, with every place taken"
+  - src: phone-hero.webp
+    caption: "The same page on a phone"
+  - src: not-found.webp
+    caption: "The page that opens when a page doesn't exist"
+  - src: phone-building.webp
+    caption: "The sponsors building on a phone, one floor per level"
+highlights:
+  - "Fifth edition of HackUDC, February 26th to 28th, 2027"
+  - "Every drawing by Nuria García, by hand, with no AI"
+  - "Website in Spanish, Galician and English, with code from four people since September 22nd, 2026"
+  - "Public brand guidelines, with 15 versions of the logo to download"
+  - "The hackOS design system uses the same identity and has 150 pages"
+---
+
+HackUDC 2027 is the fifth edition of the hackathon we hold in A Coruña, from February 26th to 28th. The drawings are by [Nuria García](https://www.linkedin.com/in/nuria-garcia-85232a387/), who leads the design of this edition, and I've been lucky enough to work with her on the identity and with three other people on the website. Later the same colours and the same seagull ended up in [hackOS](/projects/hackos), the platform we run the event with.
+
+Here I want to show you how all of it looks and how we got there.
+
+## Things from the city
+
+Nuria is our amazing designer and the hand behind the original drawings. The two of us built this edition around things you come across every day if you live in A Coruña: the Torre de Hércules, the red streetlamps, the Rosa dos Ventos, the buildings with glass fronts and, of course, the seagulls.
+
+Absolutely no drawing on the website was generated or modified with AI. Nuria drew every one of them in Procreate and Fresco, with a lot of work, a lot of sweat and a wrecked neck, on a humble 8th generation iPad that has been begging to retire for a while.
+
+![Four drawings up close on sky blue: Emilia the seagull with the grain of the brush on her feathers, a purple octopus with virtual reality goggles, a smiling scallop and a crab holding a laptop over its head.](drawings.webp)
+*Emilia, the octopus, the scallop and the crab, as Nuria drew them*
+
+![A flat drawing on sky blue: the Torre de Hércules on its rock, a seagull flying, Emilia the seagull standing, a white building full of windows and a red streetlamp with two arms.](city.webp)
+*The drawings from the website, put together for this page*
+
+The colours are flat: navy, sky blue, cream and red, plus a yellow that we only allow ourselves in small details. Headlines are in Arvo and everything else is in Inter. The lighthouse was already in the logo, inside the hexagon, so that one came for free.
+
+Each past edition also has its own character, in a wooden frame at the bottom of the home page. There's a scallop called Rosalía, an octopus with VR goggles called Manuel, a crab with a laptop called Arsenio and a shrimp with a sun hat called Castelao.
+
+![The end of the home page: four wooden frames with a scallop, an octopus, a crab and a shrimp, one for each edition from 2023 to 2026, and Emilia standing on the footer.](editions.webp)
+*From 2023 to 2026, with Emilia keeping an eye on them*
+
+## The website
+
+We started on September 22nd, in the evening, and before an hour had passed [Pablo Portas](https://www.pablopl.dev) had already pushed a first version, just to give the rest of us something to build on. Eight days later we had 87 commits between Pablo, [Raúl Mouzo](https://github.com/raulmouzo), [Nacho Garbayo](https://ignaciogarbayo.com) and me.
+
+Raúl made the scene behind the numbers, with the lighthouse, its beam and the sea, and Nacho reworked the page for phones. I added the seagull that flies across the top (click on it, trust me).
+
+![Two sections of the website. Above, What is HackUDC? with a tall red streetlamp. Below, HackUDC by the numbers: the lighthouse with its beam, three cards with 500 participants, 36 hours and 100% open source, and a seagull with one leg in the air.](streetlamp-lighthouse.webp)
+*The streetlamp and, right below it, the lighthouse*
+
+The four steps to take part are on a Rosa dos Ventos that turns an eighth with each one, so there's always a point of the star next to the text. When I put Nuria's drawing in, it weighed 2 MB, and an hour and a half later it had been replaced with a vector that had been traced by an AI. It was very clean, and all the grain of the drawing was gone. Two days later we took it out and went back to Nuria's, in a smaller file, and you can judge for yourself which one is better.
+
+![A round drawing of a compass rose on blue, with an eight pointed star and a symbol between each two points, among them a scallop, a skull, a thistle and a snake with wings.](compass.webp)
+*Nuria's Rosa dos Ventos*
+
+![The same piece of the Rosa dos Ventos twice, with a skull and a scallop. On the left the colours are completely flat. On the right the blue has grain and the scallop is pink.](rose.webp)
+*The AI vector on the left, Nuria's drawing on the right*
+
+Pablo turned the sponsors section into a building where each floor is a level, with root at the top. The admin windows are drawn closed, and when a company takes one it opens with the logo inside. On December 11th, when we ran out of places, I hung a SOLD OUT banner from the roof of the one on the front page.
+
+![The sponsors section: a white building drawn on sky blue, with a large window on the root floor, two rows of windows on the admin floor and a shop front on the user floor.](building.webp)
+*Root, admin and user, from top to bottom*
+
+## Emilia
+
+Emilia is a seagull, one of the mascots of this edition, and she's named after Emilia Pardo Bazán, the writer from A Coruña. You'll see her next to the numbers with one leg in the air, standing on the footer, and waiting for you if you open a page that doesn't exist.
+
+![The page not found screen on a phone: Emilia in front of a cloud, a big red 404 and a button to go back home.](phone-404.webp)
+*The 404 on a phone*
+![The end of the home page on a phone: four wooden frames with a scallop, an octopus, a crab and a shrimp, and Emilia standing on the footer.](phone-editions.webp)
+*Past editions, and Emilia on the footer*
+
+In December Pablo hid something in the footer: if you tap her three times, she gets angry.
+
+![A black screen with Emilia in the middle, an orange light flashing on her head and the text Don't bother Emilia!](dont-bother-emilia.webp)
+*What you get*
+
+The light on her head comes from an earlier joke. For the last week of registration Nacho made a notice called Emilia V16, after the orange emergency light that cars carry in Spain. It said "Spots are running out", and you could choose between "Register now" and "Risk it".
+
+![A black screen with Emilia and an orange light on her head. Next to her it says Spots are running out, with a red button to register and a small link that says Risk it.](emilia-v16.webp)
+*What you saw when you opened the website that week*
+
+We also noticed that if you searched for HackUDC in Google Images, some of the drawings turned up on their own, without the page around them, so since November the website asks Google to skip those files.
+
+## The brand guidelines
+
+In October I published [the brand guidelines](https://hackudc.com/en/brand/), so that sponsors and volunteers can use the brand without having to ask us every time. You can download the logo in 15 versions, and there are examples of the things we'd rather not see.^[Since I'm the one who wrote them, I'm allowed to show you this abomination. ![The HackUDC 2027 logo in Comic Sans, tilted, in rainbow colours and with three shadows](/projects/hackudc-2027/media/abomination.webp)]
+
+![Eight examples of the HackUDC logo in pairs, one right and one wrong: with space around it or against the edge, in proportion or squashed, on navy or barely visible on sky blue, and as downloaded or recoloured with a shadow.](brand.webp)
+*Four rules for the logo, each one done right and done wrong*
+
+There's also a table that tells you which colours you can read on top of which. The page works out the contrast from the palette and always rounds it down, so that a 4.49 can't pass itself off as the 4.5 you need.
+
+![The colours of the brand with their codes: navy, cream, sky blue, red, yellow and black. Below, four samples of text with their contrast, from 5.8 to 17.8.](brand-colours.webp)
+*The palette, and what you can read on top of what*
+
+## The same colours in hackOS
+
+Until October, the hackOS web app was mostly dark grey, and it was [Samuel Corsan](https://disam.dev) who gave it the colours and the type of the website.
+
+An app needs more colours than a website, because you have borders, secondary text, whatever you've selected and so on. Many of ours are mixes of the ones we already had (a border, for example, is 24% navy and 76% cream), and in the dark theme, where you could hardly read our red, it's mixed with cream. In the web app they're all in one file, and a check fails if someone writes a colour anywhere else.
+
+![The Colour page of the design system with a list of colours and their codes. The left half is in the light theme and the right half in the dark one.](colour.webp)
+*The page about colour, half in each theme*
+
+The [design system](https://os.hackudc.com/design-system) is public and has 150 pages: 12 for things like colour, type and spacing, 128 for components and 10 for whole screens. They explain when to use each thing, with examples of what to do and what not to. If someone adds a shared component without a page, and doesn't write down why, the tests fail.
+
+![The Principles page of the design system, with short rules and two examples side by side: names separated by thin lines, marked Do, and the same names in boxes inside another box, marked Don't.](principles.webp)
+*The first page, with the rules for every screen*
+
+The TVs had a problem of their own. The digits in Arvo have different widths, so a countdown would change size every second. On those screens each digit goes in its own cell.
+
+## Your password
+
+Emilia, the crab, the scallop and the shrimp moved to hackOS too, redrawn in line. They turn up when a list is empty, when a page doesn't exist and when you sign in.
+
+![A grid of line drawings from the design system, each with its name. Emilia has a clipboard, sleeps next to an alarm clock, carries a letter, shouts through a megaphone and wears a graduation cap.](illustrations.webp)
+*Some of the ones for when there's nothing to show yet*
+
+![Two rows with the same four characters. Above, in colour on sky blue, the crab with a laptop, the scallop, the shrimp and Emilia. Below, on cream, the same four in thick navy lines.](mascots.webp)
+*On the website, and in hackOS*
+
+On the sign in page they stand on the footer and come closer to look at whatever you're typing, but if it's your password they look away. Emilia and the scallop close their eyes, the shrimp, who wears sunglasses, turns around, and the crab hides under the line, because its eyes are part of its outline and it can't close them.^[Leave the keyboard alone for a couple of seconds and Emilia will open one eye to see if you're done.]
+
+![The sign in page of hackOS with a password half written. Emilia has her eyes closed, the scallop too, the shrimp has turned around and only the claws of the crab can be seen.](login.webp)
+*The two little claws are the crab*
+
+If you don't upload a photo, one of them will be your avatar. There are 31 crops and 6 backgrounds, and it depends on your account, so you'll always get the same one, whether you like it or not.
+
+![Three rows of round avatars on pastel backgrounds, with different crops of Emilia, the crab, the shrimp and the scallop. In some of them they're upside down or only half visible.](avatars.webp)
+*21 of the 31*
+
+The code of the website and of hackOS is open, but the drawings, the mascots and the logos are outside of the license. They belong to GPUL, as part of the HackUDC brand, and you can't reuse them. If you want to use hackOS for your own event you're more than welcome: the colours of the web app are in that one file, and you'll have to find your own mascots.

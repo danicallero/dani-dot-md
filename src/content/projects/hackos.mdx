@@ -1,0 +1,290 @@
+---
+title: "hackOS"
+description: "The platform we're going to run HackUDC 2027 on, so that organizing one weekend doesn't take six different tools."
+year: 2026
+order: 1
+featured: true
+tags: ["TypeScript", "Fastify", "Next.js", "Expo", "Postgres", "React Native", "Valkey", "BullMQ", "Tailwind CSS", "Docker"]
+github: https://github.com/danicallero/hackOS
+url: https://os.hackudc.com
+share: share.webp
+gallery:
+  - src: cover.webp
+    caption: "A team being called, on the TV, on the judges' screen and on the team's phone"
+  - src: app-pocket.webp
+    caption: "The mobile app"
+  - src: film.mp4
+    poster: film-poster.webp
+    caption: "Launch film, 76 seconds, in Spanish"
+  - src: pass.webp
+    caption: "The ticket in Apple Wallet, with a made-up name"
+  - src: emilia-stickers.webp
+    caption: "Some of the Emilias in hackOS"
+  - src: emilia-night.webp
+    caption: "One of the TV screens"
+highlights:
+  - "Web, iOS and Android"
+  - "In Spanish, Galician and English"
+  - "Queues that know when a team is busy in another room"
+  - "Tickets in Apple Wallet and Google Wallet"
+  - "Scanners that keep working without wifi"
+  - "Project submissions, gallery and winners"
+  - "Help desk, sponsor portal and TVs"
+---
+
+hackOS is the platform I'm building to run HackUDC, the hackathon we organize at [GPUL](https://gpul.org). If you come, you'll use it to apply, to get in, to have lunch, to upload your project, to ask for help when you're stuck and to know when it's your turn with the judges, and we'll use it to organize everything that happens behind that.
+
+There's a web app and a mobile app, which you can get on the [App Store](https://apps.apple.com/app/id6790912214) and on [Google Play](https://play.google.com/store/apps/details?id=com.hackudc.os), and the first event we'll run on it is HackUDC 2027, from February 26th to 28th.^[There were 437 participants in 2026, and this time we want to get to 500.] The code is public, under the AGPL, so you can also use it for your own event. The license doesn't cover the drawings, the mascots or the logos, which belong to GPUL as part of the HackUDC brand, so you'd have to bring your own.
+
+## Why it exists
+
+I went to HackUDC 2025 as a participant, and on the Sunday nobody knew when their turn with the judges was, so everyone spent hours waiting to be called. For the next edition I was one of the organizers, and we had [FastTrack](/projects/fasttrack) for that. [Jorge Teixeira](https://jorge.md) had started it a few weeks before and I made the queue in about three nights, during the event itself.^[If you want the whole story of that weekend, I told it in [this post](/blog/behind-the-scenes-hackudc-2026).]
+
+FastTrack got us through the day. More than 120 projects were judged in 12 rooms, and I'm still proud of that, but I'd made the queue in three nights and it showed:
+
+- A team that had entered several challenges could be called to one room while it was still presenting in another.
+- If a team missed its turn, the judges couldn't put it back in the queue.
+- If the judges pressed the button to call the next team twice, it could skip to a different one.
+- With two judges in the same room, only one of them could fill in the scores.
+- In the rush before the deadline the judges' screen got slow, because every participant's tab was asking for its position every four seconds.
+
+And FastTrack was only one of the six tools we had. The run of show was in a spreadsheet, the schedule and the sponsors were in Directus, the projects were on Devpost and the numbers in Grafana, and the staff had [another app](/projects/hackudc-app), which I'd worked on too, for check-ins and meals. We had to type the schedule and the challenges in more than one place and then remember to change them in all of them. So what was going to be a better queue ended up being one platform for the whole event.
+
+![Diagram. On the left, the tools from 2026: Google Sheets, Directus, FastTrack, a staff app, Grafana and Devpost. On the right, the part of hackOS that replaces each one.](tools-to-platform.webp)
+*The tools we had in 2026 and what replaces each one*
+
+When I explained this at CoruñaWTF, the slide with all the logins had an exploding head on it.^[Here's [the talk](/blog/organizing-an-event-for-600-people), with the slides.] For the launch film we went for an avalanche of hexagons falling on a spreadsheet, which is more or less how it felt.
+
+![A pile of coloured hexagons on top of a spreadsheet full of errors.](spreadsheet.webp)
+*A frame from the launch film*
+
+## A whiteboard
+
+HackUDC 2026 ended on a Sunday, and by Monday I had already created a repo for hackOS. That Thursday a few of us stood in front of a whiteboard and wrote down everything it should do.
+
+![A whiteboard titled HackOS with three lists in Spanish, in red: a sponsor portal, tickets, entries and exits, meals, turns for the teams, a judges' panel, TVs and a mentor portal. In a corner, a drawing of a grapefruit that says I'm a grapefruit.](whiteboard.webp)
+*The whiteboard on March 5th, 2026, grapefruit included*
+
+Most of what's on it exists now. The last line of the middle column says "mentors: I'm on my way", and today that's a button in the help desk with those same words. The first line of that column says "import Devpost", which didn't end so well, but I'll get to that later.
+
+[Victor](https://github.com/GamuWasTaken), [Siyuan](https://github.com/siyunesweek) and [Paula](https://github.com/PT-15), from GPUL, helped me think through the first version of the database,^[Paula is also the best first woman president GPUL has ever had.] where a sponsor had a challenge, and the challenge had its rooms and its queue. It has grown a lot since that afternoon, and the database is now at 139 tables.
+
+![The same whiteboard covered in boxes and arrows. In blue, the sponsor, the challenge, its rooms, the project and the review. In red, notes about how to keep the queue in memory.](whiteboard-queue.webp)
+*The same whiteboard, a while later. In blue, the database*
+
+## This time for real
+
+That first attempt lasted a month, and the names of the repos tell you how it went: one of them is called `hackos-monorepo-ahorasi`, and "ahora sí" is Spanish for "this time for real". In May I started again, in Go, and in June I dropped that one too. The hackOS we have today is all TypeScript, and its first commit, from the night of July 3rd, says "bring in all planning/misc from previos attempts", typo included.
+
+What did survive from the other attempts was the plan. We had turned everything the judges told us into user stories, which are up to 74 now, and most commits say which one they're for. The first version of that plan said "The queue block is non-negotiable. FastTrack must improve; the rest is optional", and I find it quite funny to read now that the optional part is most of the app.
+
+By the second day there was a first version of the login, the queue, the applications and the notifications. I started the mobile app on July 14th and it got to the App Store on September 8th, and in all this time there have only been 18 days without a commit.^[My favourite day for it seems to be Sunday, and 296 of the commits are from between midnight and one in the morning.]
+
+![Several screens of the web app: the project gallery, the calendar, the people list, roles, statistics, a project, the company portal and the judging screen.](app-web.webp)
+*Some screens of the web app. All the names are made up^[By the way, the lovely crab and the lovely shrimp come from [the HackUDC 2027 website](/projects/hackudc-2027). They're by [Nuria](https://www.linkedin.com/in/nuria-garcia-85232a387/), our amazing designer and the hand behind the original drawings.]*
+
+## Getting a place
+
+Let's say you want to come to HackUDC. You fill in a form on the web where we ask what you study, what you'd like to build, your T-shirt size and what you can't eat.
+
+![The application form on the web, with questions about the person, a button to upload a CV, the T-shirt size and dietary restrictions.](apply.webp)
+*The form, with made-up answers*
+
+When you send it, Emilia shows up on a pirate ship. Emilia is a seagull and one of the mascots of this edition, and you'll find her all over the web app: she gets lost with you if you open a page that doesn't exist, and she falls asleep in the help desk when nobody needs anything.
+
+Then it's our turn. We read each application with the CV next to it and score it from 0 to 5, and hackOS warns us if it looks like the same person has applied twice. Nobody can see what we've decided until we send it, so you won't find out by accident, and there's a waitlist for when the places run out.
+
+![The CV of an applicant on the left, the panel to score it from 0 to 5 below, and the answers on the right.](application-review.webp)
+*Reviewing an application*
+
+If you get a place we send you an email, and you have to confirm on the web before a deadline.
+
+![The page of an accepted application. Emilia has a present next to her, and there are two buttons, one to confirm the place and one to decline it.](confirm-place.webp)
+*You have until the deadline to say if you're coming*
+
+Once you confirm, your ticket shows up right there and you can add it to Apple Wallet or Google Wallet. It looks simple, but getting GPUL into the Apple Developer Program took weeks of calls (that story is in [the 2026 post](/blog/behind-the-scenes-hackudc-2026) too).
+
+![Emilia, a seagull with a pirate hat, on a small ship with the HackUDC flag.](emilia-ship.webp)
+*When you apply*
+![The page after confirming a place, on a phone, with the buttons for Apple Wallet and Google Wallet and a QR code.](place-confirmed.webp)
+*When you confirm*
+
+From then on you can also log in to the mobile app. The first time you open it, it shows you the food details the kitchen is going to use, in case something has changed since you applied, and it asks what you want to be notified about.
+
+![The mobile app asking to check the food details, with gluten and lactose as intolerances.](first-open-diet.webp)
+*What the kitchen will go by*
+![The mobile app with switches for announcements, activity reminders and challenges.](first-open-notifications.webp)
+*What you want to hear about*
+
+## The weekend
+
+At the door we scan your ticket and give you an NFC wristband, which is what we'll scan for the rest of the weekend. The scanner is inside the same app that everyone has, so volunteers can use their own phones.
+
+At lunch it shows the volunteer what you can't eat and whether you've already been there. If you have, it warns them, and whoever is serving decides. The first version of that user story already had the message written in it, something like "careful, this person has already eaten X times, do you let them have seconds?".
+
+![Three iPhones with the scanner: the door, with 431 people checked in, a confirmed lunch for someone with gluten and lactose intolerance, and the lunch counter.](app-staff.webp)
+*The scanner, at the door and at lunch*
+
+The schedule is on the web, on the TVs and on your phone, where you can set a reminder for the things you don't want to miss.
+
+![The calendar on the web, the schedule on a phone and a workshop with its reminder turned on. Emilia is asleep next to an alarm clock.](schedule.webp)
+*The schedule, with a reminder for a workshop*
+
+If you get stuck with your project, you can ask for help from the app, explaining what's going on and which table you're at. The mentors who are in the building and know about that topic get a notification, and when one of them presses "I'm on my way" you can see who's coming.
+
+![Three open help requests on the web, and one of them on the phone of the person who sent it.](help-request.webp)
+*A help request, on the web and on the phone*
+
+We control all the TVs from a single page, where we choose if they show the rooms, the schedule, the sponsors, the wifi password or the commits of each project, and in which of the three languages. There's also a graph of who has met whom, made by [Miguel López](https://migueldeoleiros.com), which grows as people scan each other's badges to save their contacts (you're only in it if you share your profile).
+
+![The page that controls the TVs, next to a TV with commits, a graph of people, the most active projects and the schedule.](tv-control.webp)
+*Choosing what the TVs show*
+
+With everything we scan we can estimate how long each person was there, and students need that to justify their ECTS credits. If you've been there for enough hours you can download a certificate, and whoever you give it to can check that it's real.
+
+![The contacts screen of the app with two people saved, and Emilia waving from a train.](contacts.webp)
+*The people you meet*
+![A certificate of attendance from GPUL, and Emilia with a graduation cap holding a diploma.](certificate.webp)
+*The certificate, with a made-up name*
+
+## If the wifi dies
+
+The wifi can go down in the middle of lunch, and we can't leave hundreds of hungry people standing there until it comes back. So the scanner works like someone with a notebook, who writes every meal down with a number first and only then tries to tell the server.
+
+If the server doesn't answer, either because of the wifi or because it's the server that has died, the phone keeps the note and tries again later with the same number. Sometimes the server did hear it the first time and what got lost was the answer, and thanks to that number it knows it's the same lunch and doesn't count it twice.
+
+![Dani on a stage next to a slide that asks what happens if the wifi goes down, with a diagram of three scanners and a server.](/blog/organizing-an-event-for-600-people/media/talk-wifi-slide.webp)
+*Explaining it at CoruñaWTF, in Spanish*
+
+![Two iPhones with the lunch scanner. One says the scan is saved on this device and the other says it's confirmed.](offline.webp)
+*A lunch saved on the phone, and one the server has confirmed*
+
+It can also happen that the server does answer and says no, because something changed while the phone was offline. In that case the volunteer can usually see why, and fix it right there.
+
+![Flow diagram of a scan: it's saved on the device, sent to the server with its id, and then confirmed, sent again or rejected with a reason.](scan-journey.webp)
+*What happens to a scan*
+
+## The queue
+
+If we only got one thing right this time, it had to be this one. A team can enter several challenges, each challenge has its own queue and all the rooms run at the same time, so the team you want to call may well be presenting two doors down.
+
+Now, when there's space outside a room, hackOS takes the first team in that queue whose members are all free. If you're first but someone on your team is still in another room, it calls the next one and you keep your place for when they come out. The judges and the staff can also call a specific team by hand, because there's always an exception.
+
+![The judging desk of one room, next to a TV with the teams that have to be at the door of six rooms.](rooms.webp)
+*What the judges of a room see, and what the TVs show*
+
+In FastTrack, calling a team meant it was already presenting, so the timer started by itself while they were still coming through the door. Now you go to the door first, the judges bring you in when they're ready, and the timer starts when you do. If the demo breaks or you came in too early, they can also go back a step.
+
+![State diagram of the judging queue: Waiting, Called, In the room, Presenting and Completed, with the ways to go back.](judging-queue.webp)
+*The states a team goes through*
+
+On your phone you can see your position and roughly how long you have left, and when it's your turn the room appears on the TVs and on your lock screen (if you have an iPhone it's a Live Activity, so it's in the Dynamic Island too).
+
+![Three iPhones: a lock screen with the team in fourth position and 19 minutes left, the queue in the app telling them to go to the door, and a lock screen with the name of the room.](my-turn.webp)
+*Waiting, and being called*
+
+All the judges in a room now fill in the same form at the same time, and they can see what the others are writing. If a score goes from 7 to 9, it says who changed it and when. We also made a demo with fake teams, so they can try it before the event.
+
+![The team in the room, a timer with 48 seconds, the four members and the scoring form.](judging-desk.webp)
+*The form the judges fill in*
+
+If a team doesn't show up, hackOS tells us how long ago it was called and leaves the decision to a person. And if they turn up later, we can always put them back in.
+
+## Import Devpost
+
+I promised I'd get back to this line of the whiteboard. It was one of the first things I wrote, the very first night, at an hour when I should have been in bed, and on October 13th we threw it away because we'd decided to handle the projects ourselves.
+
+I think ours is much easier to use than Devpost, and this way the data stays with us. To start a project you only need a name, and from there the whole team can edit the text, the images, the video and the challenges you want to enter, until you submit it.
+
+![The panel to create a project, with one field for the name.](project-create.webp)
+*You only need a name*
+![The page of a project in the mobile app, marked as the winner of a challenge.](winner.webp)
+*A project that won*
+
+![The form to edit a project, next to the project page, with 1 of 2 required answers done.](project-draft.webp)
+*A project that is still a draft*
+
+Afterwards everyone's projects go to a public gallery. We choose the winners on the page of each challenge and nobody else can see them until we publish them, so the closing ceremony doesn't get spoiled. The projects stay there after the event, and your account will still work for the next edition.
+
+![The gallery with twelve made-up projects, and Emilia holding a trophy.](gallery.webp)
+*The project gallery, with made-up projects*
+
+## Sponsors, numbers and permissions
+
+Each company has a portal where it picks a time for its talk, writes its challenge and tells us what merch it's going to bring. It can also see there what's still missing.
+
+![The portal of a made-up company, with its logo, its workshop and a message that says everything is done.](companies.webp)
+*The company portal, with a made-up sponsor*
+
+The numbers that used to live in Grafana are here too. Before the event we look at the applications, the confirmations and the T-shirt sizes, and during the weekend at how many people are inside and how many meals we've served.
+
+![The statistics page, with 642 applications, 486 confirmed people and four charts.](stats.webp)
+*Before the event*
+
+![The statistics during the event, with 431 people checked in, 2,119 meals served and a chart by hour.](during.webp)
+*And during it*
+
+What each person can see depends on their permissions, and the same account can have several roles, so a judge who also wants to take part in the event doesn't need a second one.
+
+![The list of people, and the page of a role with each permission set to deny, inherit or allow.](permissions.webp)
+*The people and what a role can do*
+
+## What's underneath
+
+This part is for the curious, so feel free to skip it. The API is made with Fastify, the web with Next.js and the mobile app with Expo. The data is in Postgres, with the SQL written by hand and no ORM, Valkey takes care of realtime and caching, and MinIO stores the files.
+
+![Diagram of the system: the web and mobile apps, the API and the worker, and below them Postgres, Valkey and MinIO.](architecture.webp)
+*The whole system*
+
+Since FastTrack could call a different team if you pressed twice, here we made sure that only one thing can happen at a time. Before calling a team, hackOS locks the rows it's going to change, and anyone else who wants them has to wait. When it's done it tells the screens that something in the queue has changed, and each one asks for the part it needs. All the TVs share the same copy of the data, so having twenty of them costs about the same as having one, but your own position is always read fresh.
+
+![Five steps: there is space at a door, the next team is called in one database transaction, it commits, the screens are told that something has changed, and they ask for the new data.](button-to-screen.webp)
+*From a free space to your phone*
+
+Some requests also go before others: if everyone opens the schedule at the same time as the doors open, the check-in and the scanners have priority. The CVs always go through the API, which checks who's asking every single time, so if you stop sharing your profile the companies that scanned you can't open your CV from it anymore, even if they kept the link.
+
+## What has gone wrong
+
+On November 17th hackOS went down in production for sixteen minutes. The website was loading forever, the mobile app hung and nobody could sign in. The server only attends to a certain number of requests at once, and when someone closed a page while it was still loading, sometimes their place was never freed. We were losing about one place an hour, and by the evening there were none left.
+
+The worst part is that all our checks said everything was fine, because they didn't have to wait for a place like everyone else, so it was one of the organizers who noticed. We got it back by restarting everything, and now a request that somebody has abandoned gives its place back.^[The whole investigation is [on GitHub](https://github.com/danicallero/hackOS/issues/1367), minute by minute. The scanners have places of their own, so they never stopped working.]
+
+A week earlier it had been our test server. An update left it down until someone restarted it by hand, because the script switched off the version that worked before checking that the new one could start. Now it puts the old one back if that happens.
+
+And in July it was the Wallet tickets, which are supposed to change by themselves when we change something, and didn't. One morning I found three reasons at once, fixed all three, and it still didn't work. There was a fourth: the address inside the ticket had a `/v1` too many, so the phones had been asking for `/v1/v1` all along and none of them had ever managed to sign up for the updates.^[If you like this kind of suffering, there's more in [the pkpassBuilder page](/projects/pkpassbuilder).]
+
+## How it gets made
+
+I write hackOS with coding agents, Claude Code and Codex. The repo has an `AGENTS.md` with what they have to read before they change anything, and when I have to correct a mistake I write it down, so that they don't make it again.^[I took the idea from [a talk by Christian Palou and Xoel López](https://luma.com/olu663lb) at Shipaton A Coruña.]
+
+In October I went to an offsite at Anceu Coliving with some of the GPUL volunteers,^[I wrote about it [on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7515500225038270464/).] with an extra Claude Max 20x subscription and other people's Android phones to test the app on, because I don't have one. On October 11th alone there were 170 commits.
+
+As of December 23rd there are 5,870 commits and about 550,000 lines of TypeScript, and for every two commits that add something there are three that fix something.
+
+I estimate it has been about 700 hours of work since July 3rd, around four a day.^[I looked at when I wrote to the agents and when there were commits, and left out the breaks of more than half an hour. With only the messages it's about 600 hours, and with only the commits it's 860, but the agents made some of those on their own.] If someone had paid me €35 an hour, which is less than [what a freelance developer charges in Spain](https://talentup.io/insights/contractors-benchmark-report/spain/), that would be about €24,500.
+
+The agents, for their part, have used about 31 billion tokens: around 18.7 in Claude Code, 12.4 in Codex and less than half a billion between OpenCode and Copilot. Claude Code deletes its logs after a month, so half of its part is an estimate.^[For the days in October and November with only a daily summary I took half of it, because it counts the same reply more than once. For the rest I multiplied the messages I wrote each week by the lowest average of the weeks I do have.]
+
+<Weeks alt="Commits and tokens per week, from July to December. The weeks with the most commits are in mid July (311), late August (388), early October (353), mid November (412) and mid December (652). The ones with the most tokens are late August with about 3.8 billion, the week of the offsite at Anceu in October with about 2.9 billion, and mid December with 4 billion." />
+
+## Who makes it
+
+We're a small community, but together we do a lot.
+
+Until October hackOS worked, but it wasn't nice to look at. [Samuel Corsan](https://disam.dev) helped me with the first version of the [design system](https://os.hackudc.com/design-system), and even though it was very basic, that's when hackOS became an app you'd actually want to use. It has grown a lot since then, it's public and it has a page for almost every component. Samuel is a beast, and also one of the people behind [HackSpain](https://hackspain.com), a 36-hour hackathon in Madrid that had 250 people this year.
+
+![The Button page of the design system, and a crab holding a laptop with the same page open.](design-system.webp)
+*The page about buttons*
+
+[Siyuan](https://github.com/siyunesweek) polished the Android app, and [Miguel López](https://migueldeoleiros.com) made the graph I told you about, the one on the TVs with who has met whom. [Pablo Portas](https://www.pablopl.dev) changed the titles to Arvo and made your photo melt into the notch of the iPhone.
+
+Right now [Nacho Garbayo](https://ignaciogarbayo.com) is working a lot on the posts for social media. You choose a template and write the text, and hackOS makes the image or the video in the size each network needs. It isn't in the app yet, but when it is we'll be able to schedule and publish the posts from there too.
+
+![A form with the texts of a notice, and next to it the finished post: The Rust workshop has moved, Room 2.1, 17:30, with Emilia below.](social-lab.webp)
+*One of the templates Nacho is making, with a made-up workshop*
+
+## What we want from it
+
+In 2025 I spent the Sunday waiting to be called, and in 2026 I spent it glued to a dashboard, checking every few minutes that FastTrack was still alive. This February I'd like you to be able to go and eat in peace, knowing that your phone will tell you when it's time, and I'd like our volunteers to have one app to open and no team names to shout down a corridor. If you organize an event too, the code is there for you to use.
+
+And if you've made it this far, you've earned the [launch film](/projects/hackos/media/film.mp4). It's in Spanish and it has a lot of hexagons.

@@ -1,5 +1,5 @@
 import { textFile } from '../../lib/text-file';
-import { publishedPosts } from '../../lib/posts';
+import { publishedPosts } from '../../lib/content';
 import { postMarkdown } from '../../lib/markdown';
 
 export async function getStaticPaths() {

@@ -1,8 +1,8 @@
 import { textFile } from '../../lib/text-file';
-import { projects } from '../../data/projects';
+import { publishedProjects, type Project } from '../../lib/content';
 import { projectMarkdown } from '../../lib/markdown';
 
-export const getStaticPaths = () => projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+export const getStaticPaths = async () => (await publishedProjects()).map((project) => ({ params: { slug: project.id }, props: { project } }));
 
-export const GET = ({ props }: { props: { project: (typeof projects)[number] } }) =>
+export const GET = ({ props }: { props: { project: Project } }) =>
   textFile(projectMarkdown(props.project), 'text/markdown');

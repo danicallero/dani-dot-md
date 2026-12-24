@@ -3,6 +3,9 @@ name: Deploy dani.md to GitHub Pages
 on:
   push:
     branches: [main]
+  # The playlists and the cards of the links are read during the build. This keeps them up to date.
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:

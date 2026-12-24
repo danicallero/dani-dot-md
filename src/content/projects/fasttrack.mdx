@@ -1,0 +1,85 @@
+---
+title: "FastTrack"
+description: "The queue we used to judge more than 120 projects in 12 rooms at HackUDC 2026, with everything it got right and everything it didn't."
+year: 2026
+order: 3
+featured: true
+tags: ["TypeScript", "Next.js", "Supabase", "Postgres", "Tailwind CSS", "shadcn/ui"]
+github: https://github.com/gpul-org/fasttrack
+url: https://fasttrack.gpul.org
+share: share.webp
+gallery:
+  - src: tv-view.webp
+    caption: "One of the TVs, on Sunday at 12:32"
+  - src: judge-desk.webp
+    caption: "The judges' page, with made-up teams"
+  - src: ticket-called.webp
+    caption: "A team's tickets"
+highlights:
+  - "More than 120 projects and 12 rooms in one Sunday"
+  - "Started by Jorge Teixeira. I made the queue in about three nights, during the event"
+  - "Two teams waiting at every door"
+  - "One line shared by five rooms"
+  - "Seven versions of the rule against calling a team to two rooms, none of them enough"
+  - "What the judges told us went into hackOS"
+---
+
+On the Sunday of a hackathon every team has to show its project to the judges, and some of them have to do it several times, in different rooms. At HackUDC 2026 we had more than 120 projects and 12 rooms, and FastTrack was the queue that told each team which door to go to, and when.
+
+Picture the number you take at the deli counter, but holding one for the ham, another for the cheese and another for the fish, knowing that all three can come up at once. I told the story of that weekend in [the 2026 post](/blog/behind-the-scenes-hackudc-2026), so here I'd rather explain how it worked, including the part it did terribly.
+
+## Who made it
+
+[Jorge Teixeira](https://jorge.md) started FastTrack almost three weeks before the event,^[He also guided me through my first year in the organization and taught me a ton of things. I wrote about it in [this post](/blog/the-trip-that-changed-my-life).] and by February 18th you could already log in, upload the projects from Devpost and set up the challenges, the rooms and the judges. What was missing was the queue.
+
+That was my part, and I did it in about three nights, during the event itself. Most of it went in on the Saturday afternoon, and the rest between three and seven in the morning, with the judging a few hours away. Luckily I wasn't alone: [GamuWasTaken](https://github.com/GamuWasTaken) made the Discord bot, and Jorge was awake too, merging what I sent and fixing the import, which thought "GRADIANT, DENODO" was a single challenge.^[Around seven I corrected a Discord message that sent teams to floor 3 when it was floor 2. I missed the one on the web page, and it still says 3.]
+
+## Who goes next
+
+Each project was in one queue for every challenge it had entered, and all of them were in the one for GPUL's prize. That one had five rooms but a single line, like those supermarkets where everybody waits together and goes to the first till that's free. Each room kept two teams at the door, and when one of them went in, FastTrack went down the line looking for another.
+
+![Diagram. A place is free at the door, the next team in the queue is checked, and it's called unless it's presenting in another room, waiting at another door, has a member who is busy, or finished less than five minutes ago. In that case it keeps its place and the next one is checked.](choosing.webp)
+*How a team was chosen*
+
+If you missed a call, you went behind everyone who hadn't missed one.^[If you'd also entered a small challenge, you started at the back of the long line. Otherwise the small rooms would have had nobody to judge while their teams waited for GPUL.] To see your position and a rough time you only had to type your email, and Discord told you when you were in the top three and when to go to the door.
+
+![The judges' page on a laptop: the team that is presenting with its timer, the scoring form, the pace of the room, two teams on standby and one marked in red as buffered in another room.](judge-desk.webp)
+*The judges' page. The teams and people in these screenshots are made up*
+
+## Two doors at once
+
+A team can't be in two rooms at the same time, which sounds obvious until you have to explain it to a computer. There are seven versions of that rule in the repo, and none of them was enough.
+
+Before calling you, the database checked if you were at any of the other doors. The trouble came when two rooms asked at the same moment, because neither call had been saved yet and both got a yes. It's like two waiters who look at the same reservations book, see the same free table and each go to seat a different family before writing it down.
+
+![Diagram with two cases. One after the other: room 2.1 calls team 21, it's written down, and room 2.7 gets a no and tries the next team. At the same moment: both rooms get a yes and the team is expected at two doors.](two-doors.webp)
+*Why both rooms got a yes*
+
+It didn't help that the ones doing the calling were the judges' browsers. In the shared line, every open page tried to fill the doors of all five rooms, each with its own idea of who was where, so a team already on its way to 2.1 could be moved to 2.4 and get another message on Discord. And the tickets on your phone knew nothing about each other either.
+
+![The queue page on a phone. The team is sixth in the GPUL queue, with 8 minutes left, and third in the queue of room 2.7, with a message to go to floor 3.](ticket-waiting.webp)
+*Two queues, two numbers*
+![The same page later. The first ticket is red and says to go to room 2.7. The second says they are first in the GPUL queue and should go to floor 3. Both say about 11:26.](ticket-called.webp)
+*Two places to be at 11:26*
+
+Even when the rule did work, it could leave a room with nothing to do. While you were at one door the others couldn't have you, even if you were the only team they had left.
+
+![A TV on a wall with FastTrack open: twelve rooms, with the team presenting in each one and the teams waiting at the door. The clock says 12:32.](tv-view.webp)
+*Sunday at 12:32. There's nobody at the doors of 2.11 and 2.12, because the only team left in their queue is presenting in 2.0*
+
+## What the judges told us
+
+In the end it held up and the projects got judged, and then the judges told us how it had gone for them. If a team forgot to come up and the room moved on, there was no way to put it back in, so nobody judged it for that challenge. If there were two judges in a room, the first one to score a team kept the form and the other could only look at it.
+
+![The scoring form with all the buttons greyed out. At the bottom it says: Read-only review submitted by another judge.](second-judge.webp)
+*What the second judge saw*
+
+The "Present next" button also started the timer, with the team still coming through the door, and if you pressed it twice it could call a different team. Every phone with the tickets open asked for its position every four seconds, from the same database the judges were using, and that slowed their page down. And the TV had room for 12 rooms, written directly in the code, which was fine because we had exactly 12 (please don't do this at home).
+
+They also told us what they wanted to keep: the shared line, the automatic calls, the timer that changes colour and the button to pause a room.
+
+## What came after
+
+All of that went into [hackOS](/projects/hackos). There it's the server that calls the teams, and before doing it, it puts a lock on each member, so the second room has to wait its turn and then gets a no. The judges in a room share the form, and a team that missed its call can go back in the line. We did keep the two teams at the door, the eight minutes each and the five to rest.
+
+I haven't touched FastTrack's repo since that Sunday morning, but it's all there if you're curious.

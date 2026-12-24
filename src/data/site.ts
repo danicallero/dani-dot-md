@@ -9,7 +9,7 @@ export const site = {
   role: 'Computer Science student and developer',
   email: 'hi@dani.md',
   description:
-    'Personal website of Daniel Callero Costales, also known as Daniel Callero or Dani Callero. Projects, blog and work building web and mobile software.',
+    'Personal website of Daniel Callero Costales, also known as Daniel Callero or Dani Callero. The web and mobile apps I make, and what I write about them.',
   handle: '@danicallero_',
   /** Without a version GitHub answers with whatever photo I have there now. */
   avatar: 'https://avatars.githubusercontent.com/u/81188779?s=460',
@@ -35,24 +35,27 @@ export const links = [
   { label: 'PGP key', icon: 'key', href: '/daniel-callero-public-key.asc' },
 ] as const;
 
-/** On Apple Music, with the covers and descriptions they have there. `speed` and `energy` are how the wave dances to each one. */
-export const playlists = [
-  { name: 'Vibecoding, but make it xick', href: 'https://music.apple.com/es/playlist/vibecoding-but-make-it-xick/pl.u-b3b8RMgHyMBBg6W', cover: '/music/vibecoding.webp', speed: 1.5, energy: 1.2 },
-  { name: 'Dani’s iPod', about: 'dani’s essentials', href: 'https://music.apple.com/es/playlist/danis-ipod/pl.u-LdbqerrFxYvvKMG', cover: '/music/ipod.webp', speed: 1.1, energy: 1.05 },
-  { name: 'Música Olívica', about: 'Las previas de un teenager en su tercera edad', lang: 'es', href: 'https://music.apple.com/es/playlist/m%C3%BAsica-ol%C3%ADvica/pl.u-6mo4ayKuB7XXpgq', cover: '/music/olivica.webp', speed: 2.1, energy: 1.6 },
-  { name: 'sad dani', about: 'heartbroken and all that stuff…', href: 'https://music.apple.com/es/playlist/sad-dani/pl.u-PDb4zbDTLvppXYD', cover: '/music/sad.webp', speed: 0.35, energy: 0.4 },
+/**
+ * On Apple Music, where their names, descriptions and covers come from in every build. `lang` is the language of the
+ * description, if it isn't English, and `speed` and `energy` are how the wave dances to each one.
+ */
+export const playlists: { href: string; lang?: string; speed: number; energy: number }[] = [
+  { href: 'https://music.apple.com/es/playlist/vibecoding-but-make-it-xick/pl.u-b3b8RMgHyMBBg6W', lang: 'es', speed: 1.5, energy: 1.2 },
+  { href: 'https://music.apple.com/es/playlist/danis-ipod/pl.u-LdbqerrFxYvvKMG', speed: 1.1, energy: 1.05 },
+  { href: 'https://music.apple.com/es/playlist/m%C3%BAsica-ol%C3%ADvica/pl.u-6mo4ayKuB7XXpgq', lang: 'es', speed: 2.1, energy: 1.6 },
+  { href: 'https://music.apple.com/es/playlist/sad-dani/pl.u-PDb4zbDTLvppXYD', speed: 0.35, energy: 0.4 },
 ];
 
 /** Pressing the portrait goes through these and back to the first photo, the one from GitHub. */
 export const dialogue = {
   hello: "hey there! i'm dani",
   lines: [
-    { photo: '/me/dog.webp', says: "Here with Simba. He's the serious one." },
-    { photo: '/me/vibecoding.webp', says: 'Here vibecoding. Standing up, for some reason.' },
+    { photo: '/me/dog.webp', says: "This is Simba, and I'm the one next to him." },
+    { photo: '/me/vibecoding.webp', says: 'Here vibecoding, standing up for some reason.' },
     { photo: '/me/staff.webp', says: 'Here as staff at HackUDC 2026.' },
-    { photo: '/me/hackupc.webp', says: 'Here at HackUPC, sunbathing to make up for zero hours of sleep.' },
+    { photo: '/me/hackupc.webp', says: 'Here at HackUPC, sunbathing after sleeping zero hours.' },
     { photo: '/me/vr.webp', says: 'Here in Anceu, organizing HackUDC 2027.' },
-    { photo: '/me/raquel.webp', says: 'Here in Yosemite with Raquel, my IT teacher. All of this is her fault.' },
+    { photo: '/me/raquel.webp', says: 'Here in Yosemite with Raquel, the IT teacher who got me into all this.' },
     { photo: '/me/talk.webp', says: 'Here at CoruñaWTF, giving my first talk.' },
   ],
   /** One for each time round. The last one stays. */
@@ -61,16 +64,16 @@ export const dialogue = {
 
 export const interests = [
   'Apps for iPhone, Android and the web',
-  'Wallet tickets, Live Activities and everything else that lives outside the app',
+  'Wallet tickets, Live Activities and all those things you can use without opening the app',
   'Free software and the people around it',
   'Design, from websites to badges and posters',
 ];
 
 /** About page. Same inline syntax as the projects: links and ^[margin notes]. */
 export const bio = [
-  "Dani for short. I'm restless and I love making things. I've been fascinated by technology for as long as I can remember, and writing code since primary school.",
-  "In 2021 my IT teacher, Raquel, asked me if I felt like entering a competition. I said yes without a clue what I was getting into, and it ended up being [two weeks in Silicon Valley](/blog/the-trip-that-changed-my-life).",
-  "Now I study Computer Science at the Universidade da Coruña, and most of my free time goes to [HackUDC](https://hackudc.com), the hackathon we organize at [GPUL](https://gpul.org). I joined to make posters and ended up making an app, the tickets and [the queue for the judging](/projects/fasttrack). This year I'm co-directing it with Miguel López López, on top of [hackOS](/projects/hackos), the platform I've been building since July.",
+  "You can call me Dani. I'm quite restless and I love making things, I've been fascinated by technology for as long as I can remember, and I've been writing code since primary school.",
+  "In 2021 my IT teacher, Raquel, asked me if I felt like entering a competition, and I said yes without a clue what I was getting into. I ended up spending [two weeks in Silicon Valley](/blog/the-trip-that-changed-my-life), and a good part of what I've done since then comes from that trip.",
+  "Now I study Computer Science at the Universidade da Coruña, and most of my free time goes to [HackUDC](https://hackudc.com), the hackathon we organize at [GPUL](https://gpul.org). I joined to make posters and, one thing after another, I also made an app, the tickets and [the queue for the judging](/projects/fasttrack). This year I'm co-directing it with [Miguel López López](https://migueldeoleiros.com), while I build [hackOS](/projects/hackos), the platform we'll run it on.",
 ];
 
 /** Under the bio. The first four are the ones on the page, and the rest take turns. Each is a square of 760 in `public/album`, so that nothing is cut by surprise. */

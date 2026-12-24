@@ -1,0 +1,61 @@
+---
+title: "pkpassBuilder"
+description: "A Python script that takes a list of people and makes a signed Apple Wallet ticket for each one. We used it for HackUDC 2026."
+year: 2026
+order: 5
+tags: ["Python", "Apple Wallet", "PassKit"]
+github: https://github.com/danicallero/pkpassBuilder
+share: share.webp
+gallery:
+  - src: tickets.webp
+    caption: "The 2026 ticket, made with the script, and the 2027 one, from hackOS. The names are made up"
+highlights:
+  - "Reads a JSON list and writes one signed .pkpass per person"
+  - "The QR has the person's email or their accreditation code"
+  - "Shows up on the lock screen near the venue or close to the start time"
+  - "Saves each QR as a PNG too"
+  - "Four commits, under the AGPL"
+---
+
+For HackUDC 2026 I really wanted people to have their ticket in Apple Wallet. It wasn't a priority for the backend team, so I did it myself, and this is the script that came out of it: about 800 lines of Python that take a list of people and give you a signed ticket for each one. Getting Apple to approve GPUL took quite a bit longer than writing the code, but I already told that story in [the post about 2026](/blog/behind-the-scenes-hackudc-2026).
+
+## What's in a pass
+
+A `.pkpass` file is just a zip. If you open it you'll find a few pictures^[One of them, the icon, is compulsory. Until [July 13th](https://github.com/danicallero/hackOS/commit/c6af4c209) hackOS didn't include it, and Wallet offered to add the ticket and then nothing appeared.] and a file called `pass.json`, with everything the ticket says: the name, the date, the colours and what goes in the QR.
+
+With only that, anyone could open the zip, change the name and close it again. To avoid it there's another file, `manifest.json`, with a fingerprint of each of the others, which is a short code worked out from the whole file that changes completely if you touch a single letter. That list of fingerprints is what gets signed. It works like the seal on an envelope, if envelopes were transparent, because anyone can read what's inside but you can tell if somebody has touched it.
+
+![Diagram of a pass: pass.json and six pictures, a manifest with a fingerprint of each file, and a signature made with our certificate.](inside.webp)
+*What's inside a ticket. The fingerprints are from one with a made-up name*
+
+To sign it you need a certificate that Apple gives you, and another one from Apple that goes with it. Your phone has no idea who GPUL is (we're working on it), but it does know Apple, and that second certificate is how Apple vouches for the first.
+
+## From a list to a ticket
+
+The list came from the registration system, where [Appuchia](https://fernandezf.es) added a command to export everyone who had confirmed their place. For each person, the script fills in a template, resizes the pictures, makes the QR (which was just your email, while in hackOS it's a long random code) and signs the result with OpenSSL. [A library](https://pypi.org/project/wallet-py3k/) takes care of the fingerprints and the zip.
+
+The pass also has the start time and the coordinates of the faculty, so that the iPhone can show it on the lock screen when you're about to need it. To test that, one evening in February I made a pass for an event that was supposedly starting at 19:30 and waited. Two minutes before the time, there it was on my lock screen.
+
+![The details of a test pass in Apple Wallet, dated February 4th at 19:30, with a made-up name.](pass-details.webp)
+*The test pass, at 19:12*
+![An iPhone lock screen at 19:28 on February 4th, with a dog in the background and the HackUDC pass at the bottom.](lockscreen-view.webp)
+*And at 19:28*
+
+## What it couldn't do
+
+All this was a [pull request](https://github.com/appuchias/hackackathon/pull/53) for the registration system that never got merged,^[The title says "Apple & Google Wallet", which was a bit optimistic, because there was no Google in it. That came in July, with hackOS.] so I took the code out and put it in its own repo.
+
+The main problem with these tickets is that once you send them, they stay like that forever. In mid February I had to change the start time in the script from 17:30 to 17:00, and any pass made before that would have said 17:30 until the end of time. They don't have an expiry date either.^[The library spells that field `exprirationDate`, so if you write it properly, it ignores you.]
+
+## Tickets that update
+
+In [hackOS](/projects/hackos) the pass has our address inside. When you add it, your phone asks our server to let it know if something changes, and if we move the start time, for example, the server sends a notice through Apple and the phone comes back to download the ticket again.
+
+At least that was the theory. I connected it all one night in July and the tickets didn't change. The next morning I [fixed three things](https://github.com/danicallero/hackOS/commit/2308e922e): the notice was marked as a background one, and iOS is allowed to throw those away; the server saved the time of each change sometimes in seconds and sometimes in milliseconds, so when it compared them it could decide there was nothing new; and it sent the new ticket without saying when it was from.
+
+![Diagram of the four messages between the phone and hackOS, with what was wrong in each one and when it was fixed.](updates.webp)
+*How a ticket updates, and what was wrong at each step on July 14th*
+
+And it still didn't work, because there was [a fourth problem](https://github.com/danicallero/hackOS/commit/e216c6be7) at the very beginning. The address inside the pass ended in `/v1`, and the phone adds `/v1` by itself, so it was calling `/v1/v1`, where there's nothing. No phone had ever managed to register, which means that the server had nobody to notify. The passes that were already on a phone had the wrong address inside and had to be added again.
+
+Now, if we change the date or the design, the tickets change by themselves, and they expire when the event is over. If you don't need any of that, the script is still on GitHub and you can use it for your own event. You'll need an Apple Developer account, which costs 99 € a year, although nonprofits and schools can ask Apple not to pay (get comfortable first).

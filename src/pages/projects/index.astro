@@ -1,18 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
-import { projects } from '../../data/projects';
+import { publishedProjects } from '../../lib/content';
 import { projectEntry } from '../../lib/entries';
 
-const sorted = [...projects].sort((a, b) => b.year - a.year);
+const projects = await publishedProjects();
 ---
 
-<BaseLayout title="Projects" description="Software I've written, mostly for HackUDC and GPUL: web apps, a React Native staff app and tools for running events.">
+<BaseLayout title="Projects" description="What I've made, mostly for HackUDC and GPUL: web apps, a mobile app for the staff, Wallet tickets and other tools for running events.">
   <div class="container">
     <header class="page-head">
       <h1 class="display">Projects</h1>
-      <p class="page-lead">Software I've written, mostly for HackUDC.</p>
+      <p class="page-lead">Things I've made, most of them for HackUDC.</p>
     </header>
-    <EntryList items={sorted.map(projectEntry)} />
+    <EntryList items={projects.map(projectEntry)} />
   </div>
 </BaseLayout>

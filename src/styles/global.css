@@ -991,6 +991,9 @@ a[href^="http"]:not(.button, .icon-button, .playlists a)::after,
 
 .copyright {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
   font-size: 0.875rem;
 }
 
@@ -2297,6 +2300,8 @@ body:has(.reading) .site-header::after {
 .preview img {
   width: 100%;
   height: auto;
+  aspect-ratio: 40 / 21;
+  object-fit: cover;
   border-bottom: 1px solid var(--line);
 }
 

@@ -4,12 +4,15 @@ const OPEN_AFTER = 180;
 const CLOSE_AFTER = 160;
 const GAP = 10;
 
-/** A card with the picture, title and description of a link in the text, while the pointer or the focus is on it. */
+/** The lists and the links at the end of a page already are what the card would say. */
+const WITHOUT_CARD = '.skip, .note-ref, .note-back, [href^="#"], .index a, .pager a';
+
+/** A card with the picture, title and description of a link, while the pointer or the focus is on it. */
 export function setupPreviews() {
-  const links = document.querySelectorAll<HTMLAnchorElement>('.prose a[href]:not(.note-ref, .note-back)');
+  const links = document.querySelectorAll<HTMLAnchorElement>(`a[href]:not(${WITHOUT_CARD})`);
   if (!links.length || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-  const image = Object.assign(document.createElement('img'), { alt: '', width: 640, height: 336 });
+  const image = Object.assign(document.createElement('img'), { alt: '', width: 640, height: 336, referrerPolicy: 'no-referrer' });
   const [title, text, meta] = ['strong', 'span', 'small'].map((tag) => document.createElement(tag));
   const card = document.createElement('a');
   card.className = 'preview';
@@ -21,11 +24,18 @@ export function setupPreviews() {
   let all: Promise<Record<string, Preview>> | undefined;
   const find = async (link: HTMLAnchorElement) => {
     all ??= fetch('/previews.json').then((r) => r.json());
-    const href = link.getAttribute('href')!;
-    return (await all)[link.origin === location.origin ? link.pathname.replace(/\/$/, '') : href];
+    if (link.origin !== location.origin) return (await all)[link.getAttribute('href')!];
+    return link.pathname === location.pathname ? undefined : (await all)[link.pathname.replace(/(.)\/$/, '$1')];
   };
 
+  // Pictures of other sites come straight from them, and one day they may not be there.
+  image.addEventListener('error', () => {
+    image.hidden = true;
+    if (current) place(current, pointer);
+  });
+
   let timer = 0;
+  let pointer: number | undefined;
   let current: HTMLAnchorElement | undefined;
   const close = () => {
     clearTimeout(timer);
@@ -46,7 +56,9 @@ export function setupPreviews() {
     const header = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
     const above = box.top - h - GAP > header;
     card.style.left = `${left}px`;
-    card.style.top = `${above ? box.top - h - GAP : box.bottom + GAP}px`;
+    // Next to something as tall as a cover there may be no room on either side, and then it goes over it.
+    const top = above ? box.top - h - GAP : Math.min(box.bottom + GAP, innerHeight - h - GAP);
+    card.style.top = `${top}px`;
     card.classList.toggle('below', !above);
   };
 
@@ -65,7 +77,10 @@ export function setupPreviews() {
       text.textContent = preview.text;
       meta.textContent = preview.meta;
       if (!card.isConnected) document.body.append(card);
+      pointer = x;
       image.hidden = !preview.image;
+      // Without this the picture of the last card stays until the new one arrives.
+      image.removeAttribute('src');
       if (preview.image) image.src = preview.image;
       place(link, x);
       card.classList.add('open');
@@ -73,6 +88,8 @@ export function setupPreviews() {
   };
 
   links.forEach((link) => {
+    // The browser's own label would open on top of the card. The name for screen readers is another one.
+    if (link.ariaLabel) link.removeAttribute('title');
     link.addEventListener('pointerenter', (e) => open(link, e.clientX));
     link.addEventListener('pointerleave', closeSoon);
     link.addEventListener('focus', () => link.matches(':focus-visible') && open(link));

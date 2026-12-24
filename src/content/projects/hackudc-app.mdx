@@ -1,0 +1,74 @@
+---
+title: "HackUDC Management App"
+description: "The app that the HackUDC 2026 staff had on their phones to check people in, keep track of who came and went, and serve the meals."
+year: 2026
+order: 4
+tags: ["TypeScript", "React Native", "Expo", "TanStack Query", "iOS"]
+github: https://github.com/danicallero/hackudc_front
+gallery:
+  - src: statistics.webp
+    caption: "The home screen during HackUDC 2026"
+  - src: people-list-view.webp
+    caption: "The list of people, with made-up names"
+  - src: presence-view.webp
+    caption: "When someone came in and went out"
+highlights:
+  - "Check-in, attendance and meals from a phone"
+  - "392 dinners served on the Friday"
+  - "428 people checked in, 414 of them inside at 12:59"
+  - "81 commits in 26 days"
+  - "In Spanish and English"
+  - "Now it's a tab in hackOS"
+---
+
+If you came to HackUDC 2026, the first thing that happened to you was that someone from the staff scanned your ticket with their phone and gave you a badge. This is the app they did it with, and the one they used again every time you went in or out or came for food.
+
+I only made the part you see on the phone, in React Native, and got it onto the staff's iPhones.^[For that, GPUL had to get into the Apple Developer Program first, which took weeks of calls. I complain about it in [the 2026 post](/blog/behind-the-scenes-hackudc-2026).] The server is [hackackathon](https://github.com/appuchias/hackackathon), a Django project by [appuchias](https://fernandezf.es) and [delthia](https://delthia.com) that already handled the registrations, and the API the app talks to is theirs too (it was merged the day before check-in).
+
+## At the door
+
+When you open the check-in tab the camera is already on. The first version had a menu with two buttons before it, and I ended up taking it out. You point the phone at the ticket, which has a QR with the person's email address, and you get their name, ID number, shirt size and dietary restrictions. If they've lost the ticket, you can search for them by name.
+
+If that person never confirmed their place, the app warns you and you decide whether to let them in anyway. Then you press "Assign badge" and scan the QR on a new badge, which has a short code like `14c383`, and from that moment on the code is that person. If the badge already belongs to someone else, it won't let you use it.
+
+![The check-in tab on an iPhone: the camera with a yellow square in the middle, a torch button and a search button.](scanner.webp)
+*The check-in tab*
+![The Link Badge panel over a person's page. The camera points at a box of badges and the QR of an orange one is inside the yellow square.](link-badge.webp)
+*Linking a badge, two days before the event*
+
+## In, out and lunch
+
+After that you only need to scan the badge. The attendance tab says whether the person is inside or outside and gives you a big button to do the opposite, with another one next to it for logging an entry or an exit that has already happened.
+
+For the food you choose the meal first and then you scan badges. The first time, the card is green, and if that person has already had that meal it turns orange and tells you how many times, so you can cancel or press "+1". Whoever is serving decides about seconds, and in hackOS we've kept it that way. The dietary restrictions are on the same card, in red.
+
+![The attendance page of a made-up person, marked as Inside, with one entry and the buttons Exit (past) and Exit Now.](attendance-inside.webp)
+*Someone who is inside*
+![An orange card with a number 3, a made-up name, a red box with dietary restrictions, and the buttons Cancelar and +1.](mealpass-repeated-redeem.webp)
+*Someone who has already eaten three times. All the people in these screenshots are made up*
+
+## The yellow square
+
+The repo has 81 commits, and 17 of them change the QR scanner, which gives you an idea of how much trouble it gave me.^[Another 30 are from a single day, February 5th, between two and half past eight in the morning.] At first the square in the middle was only a drawing and the phone read any QR it could see, and when you have a box full of badges in front of you, that can perfectly well be the one next to yours.
+
+To fix it I made the app check that the code is inside the square and that it isn't too small. Android gives you the position of the code mirrored and at another scale, so I had to do that part separately, and I finished it four days before the event. Even the torch took three more commits, because it has to go off when someone's page opens and come back on when you close it.
+
+## At the event
+
+The photo at the top is from that weekend, with 428 people checked in and 414 inside. For the Friday dinner it counted 392.^[If you look closely there's a line with my name, which only appears if you tap the logo seven times. The yellow warning is always there, because I hard-coded it.]
+
+The meal screen was also meant to say how many people were inside and hadn't eaten yet, and how many had gone out. In the demo video from two days before the event both numbers are 0, and they were always going to be 0, because the app was looking for the meal in each entry at the door and those entries don't have one. By the time of the event I had already taken them out.
+
+![The screen of a test meal with three numbers: 10 served, 0 left inside and 0 left outside.](meal-zeros.webp)
+*February 25th, with two numbers that didn't work*
+![The screen of the Friday dinner, called Cena Viernes, with only one number: 392 served.](meal-pass-stats.webp)
+*The Friday dinner*
+
+## Where it is now
+
+The app needed a connection for absolutely everything, and if you opened it without one it even logged you out. The first commit did have a queue to save scans and send them later, but nothing ever used it and I deleted it after a week.
+
+So when I started the mobile app of [hackOS](/projects/hackos) in July, scanning without a connection was the second thing I did. The scanner is now a tab in the app that everyone has, and you only see it if you have permission to scan. The badge has become [an NFC wristband](/blog/organizing-an-event-for-600-people), and the statistics can finally tell you how many people are inside and haven't eaten.
+
+![Three iPhones with the hackOS scanner: the door, with 431 people checked in, a confirmed lunch for someone with gluten and lactose intolerance, and the lunch counter.](/projects/hackos/media/app-staff.webp)
+*The scanner in hackOS, with made-up data*

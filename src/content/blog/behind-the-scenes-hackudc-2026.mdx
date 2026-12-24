@@ -1,119 +1,91 @@
 ---
 title: "Organizing HackUDC 2026. Six months of madness."
-description: "Six months building the tools behind HackUDC 2026, Galicia's biggest hackathon, and what actually stayed with me."
+description: "What it was like to help organize HackUDC 2026, Galicia's biggest hackathon, and everything I ended up building for it along the way."
 date: 2026-04-07
 tags: ["HackUDC", "Event organizing", "Retrospective"]
 gallery:
-  - type: image
-    src: /blog/behind-the-scenes-hackudc-2026/media/hackudc-682.webp
+  - src: hackudc-682.webp
     caption: HackUDC 2026 group photo
-  - type: image
-    src: /blog/behind-the-scenes-hackudc-2026/media/crowd.webp
+  - src: crowd.webp
     caption: The HackUDC 2026 crowd
-  - type: image
-    src: /blog/behind-the-scenes-hackudc-2026/media/grading.webp
+  - src: grading.webp
     caption: Mentors and some staff grading projects
 ---
 
 A year ago I was on the other side of this event. I came to the third edition of HackUDC as a participant, built something over a weekend and learned a ton. This year I jumped the fence and helped organize the whole thing.
 
-HackUDC is one of the first hackathons in Galicia and has been the biggest one basically since day one. It has grown every single year: from about 50 participants, to 150, to over 300, and this edition to over 430. Add 30 staff members, 15 mentors and around 30 sponsors, and we were about 500 people under one roof. It's also the second largest on-site student hackathon in Spain, seen from the inside this time.
+HackUDC is one of the first hackathons in Galicia and has been the biggest one basically since day one. It has grown every single year, from about 50 participants to 150, then to over 300, and this edition to over 430. If you add 30 staff members, 15 mentors and around 30 sponsors, we were about 500 people under one roof, in what is also the second largest on-site student hackathon in Spain.
 
-Here's the first thing nobody tells you: from the outside a hackathon looks like a weekend. From the inside it's six months of design, software, budgets, vendors, sponsors, paperwork and constant context switching. You end up wearing every hat there is. And the irony is that I wrote far more code as an organizer than I ever did as a hacker.
+From the outside a hackathon looks like a weekend, but organizing one is six months of design, software, budgets, vendors, sponsors and paperwork, jumping from one to the next all day long, and the funny thing is that I wrote far more code as an organizer than I ever did as a hacker.
 
 ## Too many hats
 
-My main job was leading the design team: the website, accreditations, social media graphics, signage and the rest of the physical materials, plus finding vendors to actually produce some of it. But my role stopped fitting inside "design" pretty fast. Whenever I saw something missing that would clearly make the event better, I'd end up owning it. Over six months that added up to:
+My main job was leading the design team: the website, accreditations, social media graphics, signage and the rest of the physical materials, plus finding vendors to actually produce some of it. But whenever I saw something missing that would clearly make the event better, I'd end up owning it, and after six months of doing that the list looked like this:
 
 - Leading the design team and coordinating the production of graphic and physical materials.
-- Contributing to the [official event website](/projects/hackudc-2026).[^1]
+- Contributing to the [official event website](/projects/hackudc-2026), where my last change was one more logo, on the Friday, with check-in already open.
 - Scheduling the event's social media posts with Buffer.
 - Setting up and managing GPUL's Stripe, Apple Developer and Google Play accounts.
 - Helping with treasury, mostly documenting and justifying public grants.
-- Building the [operations app](/projects/hackudc-app) in React Native that staff used for check-ins, meal passes and activity attendance, from their phones, right there on the event floor. The registration backend already existed;[^2] I built the interface on top of it.
+- Building the [operations app](/projects/hackudc-app) in React Native that staff used on their phones for check-ins, meal passes and activity attendance. The registration backend already existed,[^2] and I built the interface on top of it.
 - Writing [pkpassBuilder](/projects/pkpassbuilder) to generate the signed Apple Wallet passes we sent as tickets.
 
-<figure class="center">
-  <img src="/projects/hackudc-app/media/statistics.webp" alt="A hand holding a phone with the home screen of the app: 452 people accepted, 428 checked in and 414 inside." loading="lazy" />
-  <figcaption>The app during the event, with 414 people inside</figcaption>
-</figure>
+![A hand holding a phone with the home screen of the app: 452 people accepted, 428 checked in and 414 inside.](/projects/hackudc-app/media/statistics.webp#center)
+*The app during the event, with 414 people inside*
 
-And then there was [FastTrack](/projects/fasttrack), but that one gets its own section.
+And then there was [FastTrack](/projects/fasttrack), which deserves its own section.
 
 ## The Apple Wallet rabbit hole
 
-It started with something tiny: I wanted people to be able to add their HackUDC ticket to Apple Wallet.
+I wanted people to be able to add their HackUDC ticket to Apple Wallet. The backend team didn't see it as a priority and I disagreed, because making hundreds of people dig through their email for a QR code at the entrance felt clumsy, and with a Wallet pass you already have it on your phone. So I took it on myself.
 
-The backend team didn't see wallet passes as a priority. I disagreed. Making hundreds of people dig through their email for a QR code at the entrance felt clumsy, and a Wallet pass is just *there* on the phone. So I took it on myself.
+![An iPhone with a HackUDC 2026 ticket in Apple Wallet: the date, a made-up name, the role and a QR code.](/projects/pkpassbuilder/media/apple-wallet-view.webp#plain)
+*The ticket, with a made-up name*
+![An iPhone lock screen with a photo of a small dog and a HackUDC 2026 notification that says, in Spanish, to show the pass at the entrance.](/projects/pkpassbuilder/media/lockscreen-view.webp#plain)
+*And how it turns up on the lock screen*
 
-<div class="figure-row">
-<figure class="plain">
-  <img src="/projects/pkpassbuilder/media/apple-wallet-view.webp" alt="An iPhone with a HackUDC 2026 ticket in Apple Wallet: the date, a made-up name, the role and a QR code." loading="lazy" />
-  <figcaption>The ticket, with a made-up name</figcaption>
-</figure>
-
-<figure class="plain">
-  <img src="/projects/pkpassbuilder/media/lockscreen-view.webp" alt="An iPhone lock screen with a photo of a small dog and a HackUDC 2026 notification that says, in Spanish, to show the pass at the entrance." loading="lazy" />
-  <figcaption>And how it turns up on the lock screen</figcaption>
-</figure>
-</div>
-
-The code was the easy part. The hard part was getting GPUL into the Apple Developer Program. We're a Spanish nonprofit association, and Apple's verification relies on data from Dun & Bradstreet, whose records didn't match our legal structure at all. A routine registration turned into weeks of calls and failed verifications, and I ended up dealing directly with senior Developer Relations people at Apple in Europe until the nonprofit enrolment went through.[^3]
-
-All of that so someone could press "Add to Apple Wallet".[^4] Software is funny like that.
+Writing the code was easy compared to getting GPUL approved by Apple. We're a Spanish nonprofit association, and to get into the Apple Developer Program they verify you with data from Dun & Bradstreet, whose records didn't match our legal structure at all. What should have been a routine registration turned into weeks of calls and failed verifications, and I ended up dealing directly with senior Developer Relations people at Apple in Europe until the nonprofit enrolment went through. All of that so that someone could press "Add to Apple Wallet".[^4]
 
 ## Treasury, somehow
 
-Organizing a tech event involves a ridiculous amount of work that has nothing to do with tech. I got pulled into treasury, mainly justifying grants and subsidies: invoices, eligible expenses and all the documentation needed to prove public money was spent on what it was given for. Nobody puts that in the highlight reel, but events like this don't exist without it.
+Organizing a tech event involves a ridiculous amount of work that has nothing to do with tech. I got pulled into treasury, mainly to justify grants and subsidies, which means going through invoices and eligible expenses and putting together all the documentation that proves public money was spent on what it was given for. Nobody shows this part in the photos, but events like this don't exist without it.
 
 ## Three nights
 
-The thing that nearly made me quit, and the one I'm proudest of, was FastTrack.
+What nearly made me quit, and also what I'm proudest of, was FastTrack.
 
-Every hackathon has the same Sunday problem. A hundred-plus teams need to present to the judges, nobody knows when their turn is, rooms drift out of sync and everyone spends hours in limbo waiting to be called. I'd lived that chaos as a participant the year before, and I didn't want us to repeat it.
+Every hackathon has the same problem on Sunday. More than a hundred teams need to present to the judges, nobody knows when their turn is, the rooms drift out of sync and everyone spends hours in limbo waiting to be called. I'd lived that chaos as a participant the year before, and I didn't want us to repeat it.
 
-So during the event I locked myself away and started building FastTrack, a queue and evaluation system to coordinate more than 120 projects across 12 rooms, all running at the same time. It took me about three nights. No architecture phase, no staging environment, no load test, barely any sleep. The last big commit landed after a full night awake,[^5] thirty minutes before I used it to generate Sunday's presentation queues. Production *was* the hackathon.
+So during the event I locked myself away to work on FastTrack, a queue and evaluation system that had to coordinate more than 120 projects across 12 rooms, all running at the same time. It took me about three nights, with no staging environment, no load test and barely any sleep. The last big commit landed after a full night awake,[^5] thirty minutes before I used it to generate the queues for Sunday's presentations.
 
-<figure>
-  <img src="/projects/fasttrack/media/tv-view.webp" alt="A TV on a wall with FastTrack open: twelve rooms, with the teams that are presenting and the ones waiting. The clock says 12:32." loading="lazy" />
-  <figcaption>The 12 rooms on one of the TVs, on Sunday at 12:32</figcaption>
-</figure>
+![A TV on a wall with FastTrack open: twelve rooms, with the teams that are presenting and the ones waiting. The clock says 12:32.](/projects/fasttrack/media/tv-view.webp)
+*The 12 rooms on one of the TVs, on Sunday at 12:32*
 
-I'll be the first to admit it's trench code, and it would not survive an architecture review. But more than 500 people hit it and it held. Teams knew where to be, organizers could see what was happening, judges moved between rooms, and over 120 projects got evaluated. At one point during judging I remember staring at the dashboard, running on fumes, checking every few minutes that it was still alive. It was.[^7]
+I'll be the first to admit that it's trench code and that it wouldn't survive an architecture review, but more than 500 people used it and it held. Teams knew where to be, organizers could see what was happening and over 120 projects got evaluated. I spent the judging staring at the dashboard, running on fumes, checking every few minutes that it was still alive.[^7]
 
-<figure>
-  <img src="/blog/behind-the-scenes-hackudc-2026/media/mid-judging.webp" alt="A group of organizers talking in a corridor of the faculty, one of them holding an open laptop." loading="lazy" />
-  <figcaption>On the verge of crashing out, checking if FastTrack was still up and running</figcaption>
-</figure>
+![A group of organizers talking in a corridor of the faculty, one of them holding an open laptop.](mid-judging.webp)
+*On the verge of crashing out, checking if FastTrack was still up and running*
 
-Seeing a bit of order in the middle of that much chaos made every lost hour of sleep worth it.
+Seeing a bit of order in the middle of that much chaos made up for every lost hour of sleep.
 
-## What actually stays with you
+## What I'm keeping from all this
 
-Standing in a packed auditorium, hearing the feedback from participants and from the authorities we brought in, is when the scale finally lands. HackUDC started as the madness of a small group of people with fewer than a hundred participants, and four editions later it's a reference point for the whole region, with over 430 hackers. Counting participants, staff, mentors and sponsor reps, we filled the university's auditorium to capacity.[^8] Let that sink in.
+I didn't really understand the size of what we'd done until I was standing in a packed auditorium, listening to the participants and to the authorities we had brought in. HackUDC started as the madness of a small group of people, with fewer than a hundred participants, and four editions later we had over 430 hackers and, between participants, staff, mentors and sponsors, we filled the university's auditorium to capacity.[^8]
 
-That's why the code was never the point. The people were.
+I spent six months with a team of beautiful lunatics, and I don't have a better word for them. After watching people fill in spreadsheets in the evenings, negotiate with sponsors, assemble hundreds of welcome packs and put out logistical fires at three in the morning, I stopped thinking of them as a team and started thinking of them as family.
 
-I spent six months with a team of beautiful lunatics, and I genuinely don't have a better word for them. Watching people fill spreadsheets in the evenings, negotiate with sponsors, assemble hundreds of welcome packs and put out logistical fires at three in the morning is when it stops feeling like a team and starts feeling like a family.
+![The organizers on the stage of the auditorium, most of them in yellow HackUDC t-shirts, one lying down in front.](organizers.webp)
+*The HackUDC 2026 organizers*
 
-<figure>
-  <img src="/blog/behind-the-scenes-hackudc-2026/media/organizers.webp" alt="The organizers on the stage of the auditorium, most of them in yellow HackUDC t-shirts, one lying down in front." loading="lazy" />
-  <figcaption>The HackUDC 2026 organizers</figcaption>
-</figure>
+I'm extremely grateful for the chance to organize this. I learned more about tech, logistics, organization, deployments, legal and economics in these months than in my first two years of CS studies. I also learned to be very careful with the sentence "I'll just build a small tool for this", because before you know it an entire event depends on it.
 
-I'm humbled, and extremely grateful for the chance to organize this. I learned more about tech, logistics, organization, deployments, legal and economics in these months than in my first two years of CS studies. And I learned how quickly "I'll just build a small tool for this" turns into software an entire event depends on.
+When I tell people outside this world about the hours, and that none of it was paid, some of them think I've lost it and can't see why anyone would do this for free. I can't put a price on what we got out of it, or on opening the doors and seeing hundreds of people walk into something that didn't exist six months earlier (and that in part runs on code you wrote at four in the morning).
 
-When I tell people outside this world about the hours, and that none of it was paid, some of them think I've lost it. They can't see why anyone would do this for free. I think they're missing the point: you can't put a price on what we got out of it. At some point the doors open and hundreds of people walk into something that didn't exist six months earlier, and some of it runs on code you wrote at four in the morning.
+Thank you for letting me be part of the madness. If you want to see what the weekend was like, there's an [official photo gallery](https://cloud.gpul.org/s/XyfQ2eGzLiJfRx4), and I can't wait to see what we build next year.[^9]
 
-Thank you for letting me be part of the madness. If you want a glimpse of the weekend, there's an [official photo gallery](https://cloud.gpul.org/s/XyfQ2eGzLiJfRx4).
-
-I can't wait to see what we build next year.[^9]
-
-[^1]: My last change was one more logo for the collaborators, at 18:56 on the Friday, with check-in already open. It got merged on the Tuesday after the event.
-[^2]: It's [hackackathon](https://github.com/appuchias/hackackathon), mostly by Appuchia and Delthia. My only commit there is the pattern in the background.
-[^3]: The README of [pkpassBuilder](https://github.com/danicallero/pkpassBuilder) has a "pro tip" about Apple's fee waiver for nonprofits. It doesn't say anything about the phone calls.
+[^2]: It's [hackackathon](https://github.com/appuchias/hackackathon), mostly by [Appuchia](https://fernandezf.es) and [Delthia](https://delthia.com). My only commit there is the pattern in the background.
 [^4]: The tickets for 2027 are for Google Wallet too, and if we change something they update on the phone by themselves. I explained it in [my first talk](/blog/organizing-an-event-for-600-people).
-[^5]: My commits from that night go from 3:28 to 7:12. The last one was to make the title on the TVs bigger, and you can see it in the photo below.
-[^7]: A few hours before the judging it wasn't working, and Alejandro Dopico kept me from having a meltdown. I told that part in [a later post](/blog/the-trip-that-changed-my-life).
-[^8]: For 2027 we had almost 600 applications in three weeks. They don't all fit in there.
-[^9]: It ended up being [hackOS](/projects/hackos), which replaces FastTrack, the staff app and pkpassBuilder. The first commit is from July 3rd, four months after that Sunday.
+[^5]: The last thing I changed that night, after seven in the morning, was to make the title on the TVs bigger. You can see it in the photo below.
+[^7]: A few hours earlier it wasn't even working, and [Alejandro Dopico](https://dopico.dev) kept me from having a meltdown. I told that part in [a later post](/blog/the-trip-that-changed-my-life).
+[^8]: For 2027 we had almost 600 applications in three weeks, so this time they don't all fit in there.
+[^9]: Months later, it ended up being [hackOS](/projects/hackos), which replaces FastTrack, the staff app and pkpassBuilder.

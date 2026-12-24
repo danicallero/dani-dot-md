@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import LightboxDialog from './LightboxDialog.astro';
-import { fullSize } from '../lib/full-size';
+import { fullSize } from '../lib/full-size.mjs';
 
 interface Item {
   type: 'image' | 'video';

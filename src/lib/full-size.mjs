@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { publicFile } from './media.mjs';
 
 /** The version of a picture the viewer opens: `name-full.webp` when there is one beside `name.webp`. */
-export const fullSize = (src: string) => {
+export const fullSize = (/** @type {string} */ src) => {
   const full = src.replace(/\.webp$/, '-full.webp');
-  return full !== src && existsSync(join(process.cwd(), 'public', full)) ? full : src;
+  return full !== src && existsSync(publicFile(full)) ? full : src;
 };
