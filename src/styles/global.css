@@ -1918,14 +1918,18 @@ body:has(.reading) .site-header::after {
 /* Small screens ----------------------------------------------------------- */
 
 @media (max-width: 52rem) {
-  /* Wide pictures were cropped by a fixed-height strip. Let each one fit the screen
-     width, with the next peeking in, and keep tall ones within the viewport height. */
-  .gallery.strip img,
-  .gallery.strip video {
-    width: auto;
-    height: auto;
-    max-width: 86vw;
-    max-height: 56svh;
+  /* One height for the whole strip, or a tall picture leaves a hole under the wide ones.
+     It is the height at which the widest fits the screen with the next peeking in. The
+     tall ones would be slivers at that size, so they show their top part and open whole. */
+  .gallery.strip {
+    --room: calc(100vw - 2.5rem);
+    --tall: min(56svh, calc(var(--room) * 0.94 / min(var(--widest), 1.75)));
+  }
+
+  .gallery.strip :is(img, video) {
+    width: clamp(9.5rem, calc(var(--tall) * var(--ratio)), var(--room));
+    height: var(--tall);
+    object-position: 50% 0;
   }
 
   .about-head {

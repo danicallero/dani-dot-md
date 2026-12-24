@@ -41,10 +41,12 @@ const firstStill = items.findIndex((item) => item.type === 'image');
 
 // At its usual height, a strip this short would leave a hole at the end of the page's width.
 const short = variant === 'strip' && items.reduce((sum, { width, height }) => sum + width! / height!, 0) < 2.4;
+/** On a phone the widest picture sets the height of all of them. */
+const widest = Math.max(...items.map(({ width, height }) => width! / height!)).toFixed(4);
 ---
 
 <div class="gallery-root" data-gallery>
-  <div class:list={['gallery', variant, { short }]} data-track>
+  <div class:list={['gallery', variant, { short }]} style={`--widest: ${widest}`} data-track>
     {
       items.map((item, i) => (
         <figure class="g-item" style={`--ratio: ${(item.width! / item.height!).toFixed(4)}`}>
