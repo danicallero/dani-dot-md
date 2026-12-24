@@ -1,5 +1,6 @@
 ---
 import { fullSize } from '../../lib/full-size';
+import Weeks from '../../components/Weeks.astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import { createInline } from '../../lib/inline';
 import { projectReadingTime } from '../../lib/reading-time';
@@ -107,6 +108,8 @@ const jsonLd = [
                 <li set:html={inline(item)} />
               ))}
             </ul>
+          ) : block.type === 'weeks' ? (
+            <Weeks alt={block.alt} />
           ) : block.type === 'row' ? (
             <div class="figure-row">
               {block.figures.map((f) => (

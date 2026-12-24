@@ -1691,6 +1691,135 @@ button.sunflower {
   object-fit: contain;
 }
 
+/* hackOS week by week: commits grow up from the months and tokens down. Drawn like the icons,
+   a fat line and its grey out of register. */
+.weeks {
+  --off: 3px;
+  margin-block: 2.5rem;
+}
+
+.reading .prose .weeks-now {
+  display: flex;
+  flex-direction: column;
+  min-height: 3.2em;
+  margin: 0 0 var(--s2);
+  text-align: left;
+  hyphens: none;
+}
+
+.weeks-now span,
+.weeks-key {
+  color: var(--grey);
+  font-size: 0.9rem;
+}
+
+.weeks-plot {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  touch-action: pan-y;
+}
+
+.week {
+  display: grid;
+  grid-template-rows: 10rem 2rem 9rem;
+  justify-items: center;
+}
+
+.week-up,
+.week-down {
+  display: flex;
+  flex-direction: column;
+  width: 52%;
+  gap: 2px;
+}
+
+.week-up {
+  justify-content: flex-end;
+}
+
+.week i,
+.weeks-key i {
+  flex: none;
+  min-height: 3px;
+  border-radius: 99px;
+  background: var(--ink);
+  box-shadow: var(--off) var(--off) 0 var(--shade);
+  transition: opacity 0.15s, box-shadow 0.15s;
+}
+
+.weeks i.estimated {
+  border: 2px dotted var(--ink);
+  background: var(--bg);
+}
+
+.week-month {
+  align-self: center;
+  justify-self: start;
+  width: 0;
+  color: var(--grey);
+  font-size: 0.85rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.picking .week:not(.on) i {
+  opacity: 0.3;
+}
+
+.week.on i {
+  box-shadow: var(--off) var(--off) 0 #ffcd2e;
+}
+
+.reading .prose .weeks-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weeks-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.weeks-key li:first-child {
+  margin-right: auto;
+}
+
+.weeks-key i {
+  --off: 2px;
+  width: 9px;
+  height: 16px;
+}
+
+@media (max-width: 40rem) {
+  .weeks {
+    --off: 2px;
+  }
+
+  /* A week with something to tell takes one more line here. */
+  .reading .prose .weeks-now {
+    min-height: 4.8rem;
+  }
+
+  .week {
+    grid-template-rows: 8.5rem 2rem 8rem;
+  }
+
+  .week-up,
+  .week-down {
+    width: 60%;
+  }
+
+  .weeks-key li:first-child {
+    width: 100%;
+  }
+}
+
 .reading .prose .dash-list {
   padding-left: 0;
 }

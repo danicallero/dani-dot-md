@@ -39,7 +39,9 @@ export type Block =
   | { type: 'list'; items: string[] }
   | Figure
   /** Two tall pictures side by side. */
-  | { type: 'row'; figures: Figure[] };
+  | { type: 'row'; figures: Figure[] }
+  /** The hackOS commits and tokens of every week, from hackos-weeks.ts. */
+  | { type: 'weeks'; alt: string };
 
 /** A labelled part of the page, laid out like Overview and Details. */
 export interface Section {
@@ -542,14 +544,20 @@ export const projects: Project[] = [
             "text": "That month I also went to an offsite with some of the GPUL volunteers at Anceu Coliving.^[I wrote about it [on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7515500225038270464/).] I had an extra Claude Max 20x subscription there, and other people's Android phones to test the app on, because I don't have one. On October 11th alone there were 170 commits."
           },
           {
-            "type": "figure",
-            "src": "/projects/hackos/media/commits-per-week.webp",
-            "alt": "Bar chart of commits per week from July to December. Peaks of about 310 in mid July, 390 in late August, 350 in mid October and 410 in mid November. In December the weeks climb from 300 to 650.",
-            "caption": "Commits per week, July 3rd to December 23rd"
+            "type": "p",
+            "text": "As of December 23rd there are 5,870 commits and about 550,000 lines of TypeScript. For every two commits that add something, there are three that fix something."
           },
           {
             "type": "p",
-            "text": "As of December 23rd there are 5,870 commits and about 550,000 lines of TypeScript. For every two commits that add something, there are three that fix something."
+            "text": "My estimate is about 700 hours of work since July 3rd, around four a day.^[I looked at when I wrote to the agents and when there were commits, and left out the breaks of more than half an hour. With only the messages it's about 600 hours. With the commits it's 860, but the agents made some of those on their own.] At €35 an hour, less than [what a freelance developer charges in Spain](https://talentup.io/insights/contractors-benchmark-report/spain/), that's about €24,500."
+          },
+          {
+            "type": "p",
+            "text": "The agents have used about 31 billion tokens: around 18.7 in Claude Code, 12.4 in Codex and less than half a billion in OpenCode and Copilot. Claude Code deletes its logs after a month, so half of its part is an estimate.^[For the days in October and November with only a daily summary I took half of it, because it counts the same reply more than once. For the rest I multiplied the messages I wrote each week by the lowest average of the weeks I do have.]"
+          },
+          {
+            "type": "weeks",
+            "alt": "Commits and tokens per week, from July to December. The weeks with the most commits are in mid July (311), late August (388), early October (353), mid November (412) and mid December (652). The ones with the most tokens are late August with about 3.8 billion, the week of the offsite at Anceu in October with about 2.9 billion, and mid December with 4 billion."
           }
         ]
       },

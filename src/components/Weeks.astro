@@ -1,0 +1,90 @@
+---
+import { about, commits, estimated, firstMonday, from, logged, until } from '../data/hackos-weeks';
+
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const DAY = 864e5;
+const month = (d: Date) => d.toLocaleDateString('en', { month: 'long', timeZone: 'UTC' });
+const ordinal = (n: number) => `${n}${n > 10 && n < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
+const amount = (millions: number) => (millions >= 1000 ? `${Number((millions / 1000).toFixed(1))} billion` : `${millions} million`);
+
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+const tokens = commits.map((_, i) => logged[i] + estimated[i]);
+const mostCommits = Math.max(...commits);
+const mostTokens = Math.max(...tokens);
+
+const weeks = commits.map((count, i) => {
+  const monday = Date.parse(firstMonday) + i * 7 * DAY;
+  const start = new Date(Math.max(monday, Date.parse(from)));
+  const end = new Date(Math.min(monday + 6 * DAY, Date.parse(until)));
+  const sameMonth = start.getUTCMonth() === end.getUTCMonth();
+  return {
+    count,
+    // The month goes under the week its first day falls in.
+    month: end.getUTCDate() <= 7 ? month(end).slice(0, 3) : undefined,
+    when: `${month(start)} ${ordinal(start.getUTCDate())} to ${sameMonth ? '' : `${month(end)} `}${ordinal(end.getUTCDate())}`,
+    what: `${count} commits, ${estimated[i] ? 'about ' : ''}${amount(tokens[i])} tokens`,
+    about: about[i],
+    logged: logged[i],
+    estimated: estimated[i],
+  };
+});
+const total = `${sum(commits).toLocaleString('en')} commits, about ${Math.round(sum(tokens) / 1000)} billion tokens`;
+const percent = (part: number, whole: number) => `${((part / whole) * 100).toFixed(2)}%`;
+---
+
+<div class="weeks" data-weeks>
+  <p class="weeks-now" data-when="July 3rd to December 23rd" data-what={total}>
+    <strong>{total}</strong>
+    <span>July 3rd to December 23rd</span>
+  </p>
+  <div class="weeks-plot" role="img" aria-label={alt}>
+    {
+      weeks.map((w) => (
+        <div class="week" data-when={w.about ? `${w.when}. ${w.about}` : w.when} data-what={w.what}>
+          <span class="week-up">
+            <i style={`height: ${percent(w.count, mostCommits)}`} />
+          </span>
+          <span class="week-month">{w.month}</span>
+          <span class="week-down">
+            <i style={`height: ${percent(w.logged, mostTokens)}`} />
+            {w.estimated > 0 && <i class="estimated" style={`height: ${percent(w.estimated, mostTokens)}`} />}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+  <ul class="weeks-key" aria-hidden="true">
+    <li>Commits above, tokens below</li>
+    <li><i></i>From the logs</li>
+    <li><i class="estimated"></i>Estimated</li>
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-weeks]').forEach((root) => {
+    const now = root.querySelector<HTMLElement>('.weeks-now')!;
+    const plot = root.querySelector<HTMLElement>('.weeks-plot')!;
+    const weeks = [...plot.children] as HTMLElement[];
+
+    const show = (week?: HTMLElement) => {
+      weeks.forEach((w) => w.classList.toggle('on', w === week));
+      plot.classList.toggle('picking', !!week);
+      const { what, when } = (week ?? now).dataset;
+      now.querySelector('strong')!.textContent = what!;
+      now.querySelector('span')!.textContent = when!;
+    };
+    const pick = (e: PointerEvent) => {
+      const { left, width } = plot.getBoundingClientRect();
+      show(weeks[Math.min(weeks.length - 1, Math.max(0, Math.floor(((e.clientX - left) / width) * weeks.length)))]);
+    };
+    plot.addEventListener('pointerdown', pick);
+    plot.addEventListener('pointermove', pick);
+    // A finger leaves the screen after every tap, and the week it chose should stay.
+    plot.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && show());
+    document.addEventListener('pointerdown', (e) => !plot.contains(e.target as Node) && show());
+  });
+</script>

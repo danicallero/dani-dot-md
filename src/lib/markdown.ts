@@ -14,6 +14,7 @@ const blocks = (list: Block[]) =>
     .map((b) => {
       if (b.type === 'p') return absolutize(b.text);
       if (b.type === 'list') return b.items.map((i) => `- ${absolutize(i)}`).join('\n');
+      if (b.type === 'weeks') return b.alt;
       return (b.type === 'row' ? b.figures : [b]).map((f) => `![${f.alt}](${abs(f.src)})\n*${absolutize(f.caption)}*`).join('\n\n');
     })
     .join('\n\n');
