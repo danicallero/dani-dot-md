@@ -5,6 +5,8 @@ import Gallery from '../components/Gallery.astro';
 import ArticleLightbox from '../components/ArticleLightbox.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import ShareButton from '../components/ShareButton.astro';
+import ShareSheet from '../components/ShareSheet.astro';
+import type { Author } from '../lib/authors';
 
 export interface Neighbour {
   href: string;
@@ -14,6 +16,8 @@ export interface Neighbour {
 interface Props extends Omit<ComponentProps<typeof BaseLayout>, 'reading' | 'title'> {
   title: string;
   lead?: string;
+  /** Posts say who wrote them. */
+  authors?: Author[];
   parent: { href: string; label: string };
   date: { text: string; datetime?: string };
   time: string;
@@ -27,7 +31,7 @@ interface Props extends Omit<ComponentProps<typeof BaseLayout>, 'reading' | 'tit
   older?: Neighbour;
 }
 
-const { title, lead, parent, date, time, links = [], tags = [], gallery = [], transitionName, toc, newer, older, ...base } = Astro.props;
+const { title, lead, authors, parent, date, time, links = [], tags = [], gallery = [], transitionName, toc, newer, older, ...base } = Astro.props;
 ---
 
 <BaseLayout {...base} title={title} tags={tags} back={parent} reading>
@@ -42,8 +46,24 @@ const { title, lead, parent, date, time, links = [], tags = [], gallery = [], tr
       {tags.length > 0 && <p class="tags">{tags.map((t, i) => <><span>{t}{i < tags.length - 1 && ','}</span>{' '}</>)}</p>}
       <div class="buttons">
         {links.map((l) => <a class="button" href={l.href} rel="noopener noreferrer" target="_blank"><Icon name={l.icon} />{l.text}</a>)}
-        <ShareButton />
+        {!authors && <ShareButton />}
       </div>
+      {
+        authors && (
+          <div class="byline">
+            <span class="faces">{authors.map((a) => a.image && <img src={a.image} alt="" width="44" height="44" />)}</span>
+            <p>
+              {authors.map((a, i) => (
+                <>
+                  {i > 0 && (i === authors.length - 1 ? ' and ' : ', ')}
+                  {a.url ? <a href={a.url} rel="author">{a.name}</a> : <span>{a.name}</span>}
+                </>
+              ))}
+            </p>
+            <ShareButton iconOnly />
+          </div>
+        )
+      }
     </header>
 
     {gallery.length > 0 && <Gallery items={gallery} variant="strip" standalone={false} transitionName={`entry-${transitionName}`} />}
@@ -87,6 +107,7 @@ const { title, lead, parent, date, time, links = [], tags = [], gallery = [], tr
     }
   </div>
   <ArticleLightbox />
+  <ShareSheet />
 </BaseLayout>
 
 <script>

@@ -76,9 +76,9 @@ export const interests = [
 
 /** About page. Same inline syntax as the projects: links and ^[margin notes]. */
 export const bio = [
-  "You can call me Dani. I'm quite restless and I love making things, I've been fascinated by technology for as long as I can remember, and I've been writing code since primary school.",
-  "In 2021 my IT teacher, Raquel, asked me if I felt like entering a competition, and I said yes without a clue what I was getting into. I ended up spending [two weeks in Silicon Valley](/blog/the-trip-that-changed-my-life), and a good part of what I've done since then comes from that trip.",
-  "Now I study Computer Science at the Universidade da Coruña, and most of my free time goes to [HackUDC](https://hackudc.com), the hackathon we organize at [GPUL](https://gpul.org). I joined to make posters and, one thing after another, I also made an app, the tickets and [the queue for the judging](/projects/fasttrack). This year I'm co-directing it with [Miguel López López](https://migueldeoleiros.com), while I build [hackOS](/projects/hackos), the platform we'll run it on.",
+  "Hi, I'm Dani. I can't sit still when there's something to make, be it an app, a poster or a ticket that lives in your Wallet, and I've been writing code since primary school.",
+  "Much of what came after started with Raquel, my IT teacher, who in 2021 asked me if I felt like entering a competition. I said yes without a clue what I was getting into, and ended up spending [two weeks in Silicon Valley](/blog/the-trip-that-changed-my-life).",
+  "These days I study Computer Science at the Universidade da Coruña, and a good chunk of my time goes to [HackUDC](https://hackudc.com), the hackathon we put on at [GPUL](https://gpul.org). I showed up to make posters and, one thing after another, I made its app, its tickets and [the judging queue](/projects/fasttrack), and now I'm co-directing it with [Miguel López López](https://migueldeoleiros.com). I'm also building [hackOS](/projects/hackos), the platform we'll run it on.",
 ];
 
 /** Under the bio. The first four are the ones on the page, and the rest take turns. Each is a square of 760 in `public/album`, so that nothing is cut by surprise. */

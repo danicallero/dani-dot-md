@@ -438,14 +438,6 @@ h3 {
   margin-right: -0.75rem;
 }
 
-/* The answer to a copied link shows for a moment beside the icon. */
-.share.told .sr-only {
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
-}
-
 .with-title .header-bar {
   visibility: hidden;
   opacity: 0;
@@ -492,7 +484,7 @@ h3 {
 /* External links get a small diagonal arrow. Internal links are root-relative,
    so anything starting with http is another site. mailto: and downloads don't.
    The word joiner keeps the arrow on the same line as the last word. */
-a[href^="http"]:not(.button, .icon-button, .playlists a)::after,
+a[href^="http"]:not(.button, .icon-button, .playlists a, .share-sheet a)::after,
 .playlists strong::after {
   content: "\2060\2197";
   margin-left: 0.25em;
@@ -1642,12 +1634,12 @@ button.sunflower {
 
 .reading .prose {
   font-size: 1.0625rem;
-  line-height: 1.62;
+  line-height: 1.7;
 }
 
 .reading .prose p {
   position: relative;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
   /* No text-wrap: pretty here: with it Safari stops hyphenating and opens wide gaps. */
   text-align: justify;
   -webkit-hyphens: auto;
@@ -2341,4 +2333,161 @@ body:has(.reading) .site-header::after {
     transform: none;
     transition: none;
   }
+}
+
+/* Who wrote it ------------------------------------------------------------- */
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin-top: var(--s3);
+  padding-block: var(--s2);
+  border-block: 1px solid var(--line);
+}
+
+.byline .faces {
+  display: flex;
+  flex: none;
+}
+
+.byline img {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+}
+
+.byline img + img {
+  margin-left: -0.9rem;
+}
+
+.byline p {
+  margin: 0;
+}
+
+.byline a {
+  font-weight: 700;
+}
+
+.byline .share {
+  margin-left: auto;
+}
+
+/* The first letter of a text, with its grey out of register like the icons. */
+.reading .prose > p:first-child::first-letter,
+.about-bio > p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  font-size: 3.3em;
+  font-weight: 700;
+  line-height: 0.9;
+  text-shadow: 0.05em 0.05em 0 var(--shade);
+}
+
+/* Share sheet: from the bottom on a phone, in the middle with room. */
+.share-sheet {
+  width: min(28rem, 100%);
+  max-width: 100%;
+  max-height: min(92dvh, 46rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.share-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.share-sheet[open] {
+  animation: sheet-in 0.25s ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+@media (max-width: 40rem) {
+  .share-sheet {
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-sheet[open] {
+    animation: none;
+  }
+}
+
+html:has(.share-sheet[open]) {
+  overflow: hidden;
+}
+
+.share-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s2) var(--pad) calc(var(--s3) + env(safe-area-inset-bottom));
+}
+
+.share-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.share-sheet h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.share-card {
+  width: calc(100% - 1rem);
+  height: auto;
+  margin: var(--s1) auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--shade);
+  transform: rotate(-1.5deg);
+}
+
+.share-sheet .share-copy {
+  justify-content: center;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.share-sheet ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-sheet li a,
+.share-sheet li button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.6rem 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mat);
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  text-decoration: none;
 }

@@ -2,6 +2,7 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { namesOf, type Author } from './authors';
 
 /**
  * Social share images (1200x630), drawn at build time: the title in Libron on paper white, and the
@@ -13,6 +14,8 @@ export interface OgCard {
   subtitle?: string;
   /** Small line above the title: a year, a date. */
   meta?: string;
+  /** Who wrote it, with their pictures, at the foot of the card. */
+  authors?: Author[];
   /** Paths under /public. One fills the whole side, several are stacked. */
   images: string[];
 }
@@ -63,9 +66,17 @@ function titleSize(text: string) {
   return Math.min(byLength, Math.floor(TEXT_W / (longest * 0.56)));
 }
 
-export async function renderOg({ title, subtitle, meta, images }: OgCard): Promise<Buffer> {
+export async function renderOg({ title, subtitle, meta, authors, images }: OgCard): Promise<Buffer> {
   const height = (H - GAP * (images.length - 1)) / images.length;
   const pictures = await Promise.all(images.map((src) => picture(src, PICTURE_W, Math.ceil(height))));
+
+  const faces = await Promise.all(
+    (authors ?? []).flatMap((a) => (a.image ? [a.image] : [])).map(async (image, i) => {
+      const face = await picture(image, 48, 48);
+      face.props.style = { borderRadius: 24, marginLeft: i ? -14 : 0 };
+      return face;
+    }),
+  );
 
   const text = el('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: TEXT_W, height: H - PAD * 2 }, [
     el('div', { display: 'flex', fontSize: 28 }, [
@@ -77,7 +88,12 @@ export async function renderOg({ title, subtitle, meta, images }: OgCard): Promi
       el('div', { display: 'flex', fontSize: titleSize(title), fontWeight: 700, lineHeight: 1.08, letterSpacing: '-0.015em' }, title),
       subtitle && el('div', { display: 'block', marginTop: 20, fontSize: 25, lineHeight: 1.4, color: GREY, lineClamp: title.length > 44 ? 3 : 4 }, subtitle),
     ].filter(Boolean)),
-  ]);
+    authors &&
+      el('div', { display: 'flex', alignItems: 'center', gap: 14, fontSize: 24, lineHeight: 1.25, fontWeight: 700 }, [
+        el('div', { display: 'flex' }, faces),
+        el('div', { display: 'block', flex: 1 }, namesOf(authors)),
+      ]),
+  ].filter(Boolean));
 
   const tree = el('div', { display: 'flex', position: 'relative', width: W, height: H, background: '#ffffff', color: INK, fontFamily: 'Libron' }, [
     el('div', { display: 'flex', position: 'absolute', left: PAD, top: PAD }, [text]),

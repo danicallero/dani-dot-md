@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="share-sheet" aria-labelledby="share-heading">
+  <div class="share-sheet-body">
+    <header>
+      <h2 id="share-heading">Send it to someone</h2>
+      <form method="dialog"><button class="icon-button" type="submit" aria-label="Close">✕</button></form>
+    </header>
+    <!-- The picture the link will carry wherever it is pasted. -->
+    <img class="share-card" alt="" width="1200" height="630" />
+    <button class="button share-copy" type="button"><Icon name="link" /><span aria-live="polite">Copy link</span></button>
+    <ul>
+      <li><a data-to="mail"><Icon name="mail" />Email</a></li>
+      <li><a data-to="x" target="_blank" rel="noopener noreferrer"><Icon name="x" />X</a></li>
+      <li><a data-to="linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" />LinkedIn</a></li>
+      <li class="share-more" hidden><button type="button"><Icon name="more" />More</button></li>
+    </ul>
+  </div>
+</dialog>

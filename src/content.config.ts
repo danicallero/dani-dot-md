@@ -29,7 +29,16 @@ const shared = {
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
-  schema: z.strictObject({ ...shared, description: z.string().optional(), date: z.date() }),
+  schema: z.strictObject({
+    ...shared,
+    description: z.string().optional(),
+    date: z.date(),
+    /** Only for posts written with someone: `me` and the others, in order. */
+    authors: z
+      .array(z.union([z.literal('me'), z.strictObject({ name: z.string(), url: z.url().optional(), image: z.string().startsWith('/').optional() })]))
+      .min(1)
+      .default(['me']),
+  }),
 });
 
 const projects = defineCollection({

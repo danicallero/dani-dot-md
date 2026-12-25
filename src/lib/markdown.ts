@@ -1,5 +1,6 @@
 import { site, bio, interests, links } from '../data/site';
 import type { Post, Project } from './content';
+import { authorsOf, namesOf } from './authors';
 import { NOTE } from './inline';
 import { mediaPath } from './media.mjs';
 import { livePlaylists } from './playlists';
@@ -34,7 +35,7 @@ export const projectMarkdown = (p: Project) => {
   );
 };
 
-export const postMarkdown = (post: Post) => page(post, [`Published: ${post.data.date.toISOString().slice(0, 10)}`]);
+export const postMarkdown = (post: Post) => page(post, [`By: ${namesOf(authorsOf(post.data.authors))}`, `Published: ${post.data.date.toISOString().slice(0, 10)}`]);
 
 export const aboutMarkdown = async () =>
   [

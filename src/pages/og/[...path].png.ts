@@ -2,6 +2,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { coverOf, publishedPosts, publishedProjects, type Post, type Project } from '../../lib/content';
 import { shortDate } from '../../lib/dates';
 import { site } from '../../data/site';
+import { authorsOf } from '../../lib/authors';
 import { renderOg, type OgCard } from '../../lib/og';
 
 const portrait = '/avatar.jpg';
@@ -34,6 +35,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     cards[`blog/${post.id}`] = {
       meta: shortDate(post.data.date),
       ...split(post.data.title, post.data.description),
+      authors: authorsOf(post.data.authors),
       images: [picture(post)],
     };
   }

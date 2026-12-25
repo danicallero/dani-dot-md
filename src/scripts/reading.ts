@@ -1,3 +1,4 @@
+import { setupShare } from './share';
 /** Long pages: the bar that fills in the header, the title that joins it, the contents list and Share. */
 export function setupReading() {
   const header = document.querySelector<HTMLElement>('.site-header');
@@ -48,36 +49,4 @@ export function setupReading() {
   update();
 
   setupShare(title.textContent ?? document.title);
-}
-
-function setupShare(title: string) {
-  const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? location.href;
-  document.querySelectorAll<HTMLButtonElement>('.share').forEach((button) => {
-    const label = button.querySelector<HTMLElement>('[data-share-label]')!;
-    const text = label.textContent;
-    const tell = (message: string) => {
-      label.textContent = message;
-      button.classList.add('told');
-      setTimeout(() => {
-        label.textContent = text;
-        button.classList.remove('told');
-      }, 2000);
-    };
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        // Closing the share sheet rejects too, and there is nothing to tell the reader then.
-        navigator.share({ title, url }).catch((e: DOMException) => {
-          if (e.name !== 'AbortError') throw e;
-        });
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        tell('Link copied');
-      } catch {
-        tell("Couldn't copy the link");
-      }
-    });
-  });
 }

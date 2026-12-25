@@ -47,6 +47,16 @@ Normal text, with a [link](/about) and a note in the margin.^[The note, with [li
 *Each with its caption*
 ```
 
+A post is signed by me. If you write one with someone, list everyone in its frontmatter, in order:
+
+```yaml
+authors:
+  - me
+  - name: Their name
+    url: https://their.site
+    image: /authors/them.jpg # optional, a square picture in public/
+```
+
 A name without a path is a file in the media folder of the entry. `photo.webp#center` makes a picture narrower and
 centered, and `#plain` takes its frame away. If a picture is missing or a field is misspelled, the build says which.
 The first time a page mentions someone, link to their personal website, or to their GitHub if they don't have one.

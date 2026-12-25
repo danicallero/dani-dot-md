@@ -2,6 +2,7 @@
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import { breadcrumbs, ogKey, ogUrl } from '../../lib/seo';
 import { site } from '../../data/site';
+import { authorsOf, me } from '../../lib/authors';
 import { render } from 'astro:content';
 import { components } from '../../components/mdx';
 import { coverOf, galleryOf, publishedPosts, type Post } from '../../lib/content';
@@ -19,6 +20,7 @@ const neighbour = (p?: Post) =>
   p && { href: `/blog/${p.id}/`, title: p.data.title, image: coverOf(p) };
 const { title, description, date, tags } = post.data;
 const url = new URL(`/blog/${post.id}/`, site.url).href;
+const authors = authorsOf(post.data.authors);
 const jsonLd = [
   {
     '@type': 'BlogPosting',
@@ -32,7 +34,7 @@ const jsonLd = [
     image: ogUrl(ogKey(`/blog/${post.id}/`)),
     keywords: tags.join(', '),
     inLanguage: 'en',
-    author: { '@id': `${site.url}/#person` },
+    author: authors.map((a) => (a === me ? { '@id': `${site.url}/#person` } : { '@type': 'Person', name: a.name, url: a.url })),
     publisher: { '@id': `${site.url}/#person` },
     isPartOf: { '@id': `${site.url}/#website` },
   },
@@ -53,6 +55,7 @@ const jsonLd = [
   jsonLd={jsonLd}
   parent={{ href: '/blog/', label: 'Blog' }}
   lead={description}
+  authors={authors}
   date={{ text: longDate(date), datetime: date.toISOString() }}
   time={readingTime(post.body)}
   tags={tags}
