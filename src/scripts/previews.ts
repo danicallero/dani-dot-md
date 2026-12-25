@@ -22,7 +22,9 @@ export function setupPreviews() {
   card.append(image, title, text, meta);
 
   let all: Promise<Record<string, Preview>> | undefined;
-  const find = async (link: HTMLAnchorElement) => {
+  const find = async (link: HTMLAnchorElement): Promise<Preview | undefined> => {
+    const { title, text, image } = link.dataset;
+    if (title && text) return { title, text, image, meta: 'github.com' };
     all ??= fetch('/previews.json').then((r) => r.json());
     if (link.origin !== location.origin) return (await all)[link.getAttribute('href')!];
     return link.pathname === location.pathname ? undefined : (await all)[link.pathname.replace(/(.)\/$/, '$1')];

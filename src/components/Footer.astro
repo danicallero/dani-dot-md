@@ -31,13 +31,15 @@ const { markdown } = Astro.props;
     </nav>
     <p class="copyright">
       <span>© {new Date().getFullYear()} {site.name}</span>
-      {lastCommit && <span>Last commit <a class="inline-link" href={lastCommit.href}>{lastCommit.short}</a> on {shortDate(lastCommit.date)}</span>}
+      {lastCommit && <span id="last-commit">Last commit <a class="inline-link" href={lastCommit.href}>{lastCommit.short}</a><span class="where"></span> on <span class="when">{shortDate(lastCommit.date)}</span></span>}
     </p>
   </div>
 </footer>
 
 <script>
   import { setupFooter } from '../scripts/footer';
+  import { setupLatestCommit } from '../scripts/latest-commit';
 
   setupFooter();
+  setupLatestCommit();
 </script>
