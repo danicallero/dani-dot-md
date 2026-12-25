@@ -64,9 +64,14 @@ export const dialogue = {
 
 export const interests = [
   'Apps for iPhone, Android and the web',
-  'Wallet tickets, Live Activities and all those things you can use without opening the app',
-  'Free software and the people around it',
+  'Apps you can tell someone has spent hours polishing, and if there is a little mascot, even better',
+  'Wallet tickets, Live Activities and everything else you can use without opening the app',
   'Design, from websites to badges and posters',
+  'Free software and the people around it',
+  'Cute things, made with *mimo*',
+  'Cozy vibes',
+  'Dogs (and pretty much any animal)',
+  '*Tortilla de patata*, without onion',
 ];
 
 /** About page. Same inline syntax as the projects: links and ^[margin notes]. */

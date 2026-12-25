@@ -35,7 +35,7 @@ const inline = createInline();
     <section class="section row">
       <h2>Things I like</h2>
       <ul class="dash-list">
-        {interests.map((i) => <li>{i}</li>)}
+        {interests.map((i) => <li set:html={inline(i)} />)}
       </ul>
     </section>
   </div>

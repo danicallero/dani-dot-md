@@ -2,7 +2,7 @@ import { fullSize } from './full-size.mjs';
 
 /**
  * A tiny inline-markdown renderer for text written in data files: [text](url) links, `code`,
- * **bold**, ![alt](src) pictures and ^[margin notes]. Everything else is escaped. The input is ours, never visitors', but escaping
+ * **bold**, *italics*, ![alt](src) pictures and ^[margin notes]. Everything else is escaped. The input is ours, never visitors', but escaping
  * keeps a stray "<" from breaking the page.
  */
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -13,6 +13,7 @@ const render = (text: string) =>
   text
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\s](?:[^*]*[^*\s])?)\*/g, '<em>$1</em>')
     .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt: string, src: string) => `<img src="${src}" data-full="${fullSize(src)}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy">`)
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string, href: string) =>
       /^https?:/.test(href) ? `<a href="${href}" rel="noopener noreferrer" target="_blank">${label}</a>` : `<a href="${href}">${label}</a>`,
