@@ -1815,6 +1815,97 @@ button.sunflower {
   }
 }
 
+/* The teams that wait too long, before and after the draw. Lying down, drawn like the weeks. */
+.waits {
+  --off: 3px;
+  margin-block: 2.5rem;
+}
+
+.reading .prose .waits-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--s2);
+  text-align: left;
+  hyphens: none;
+}
+
+.waits-title span,
+.waits-key {
+  color: var(--grey);
+  font-size: 0.9rem;
+}
+
+.wait {
+  padding-block: 0.6rem;
+}
+
+.wait-event {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.wait-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 1.6rem;
+  padding-right: 3rem;
+}
+
+.wait-bar b {
+  flex: none;
+  width: 0;
+  color: var(--grey);
+  font-size: 0.85rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.waits i {
+  flex: none;
+  box-sizing: border-box;
+  height: 14px;
+  min-width: 5px;
+  border-radius: 99px;
+  background: var(--ink);
+  box-shadow: var(--off) var(--off) 0 var(--shade);
+  transition: box-shadow 0.15s;
+}
+
+.waits i.before {
+  border: 2px dotted var(--ink);
+  background: var(--bg);
+}
+
+.wait:hover i {
+  box-shadow: var(--off) var(--off) 0 #ffcd2e;
+}
+
+.reading .prose .waits-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waits-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.waits-key i {
+  --off: 2px;
+  width: 26px;
+  height: 11px;
+}
+
 .reading .prose .dash-list {
   padding-left: 0;
 }

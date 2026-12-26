@@ -16,7 +16,7 @@ const bodyMarkdown = ({ body = '', collection, id }: Post | Project) =>
   absolutize(
     body
       .replace(/(!\[[^\]]*\]\()([^)\s#]+)(?:#\w+)?\)/g, (_m, open: string, src: string) => `${open}${mediaPath(src, collection, id)})`)
-      .replace(/<Weeks alt="([^"]*)" \/>/g, '$1')
+      .replace(/<(?:Waits|Weeks) alt="([^"]*)" \/>/g, '$1')
       .trim(),
   );
 

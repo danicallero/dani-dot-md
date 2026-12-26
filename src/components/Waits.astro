@@ -1,0 +1,40 @@
+---
+import { waits } from '../data/hackos-waits';
+
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const most = Math.max(...waits.flatMap((w) => [w.before, w.draw]));
+const bars = (w: (typeof waits)[number]) => [
+  { teams: w.before, before: true },
+  { teams: w.draw, before: false },
+];
+---
+
+<div class="waits">
+  <p class="waits-title">
+    <strong>Teams with more than an hour and a half between two presentations</strong>
+    <span>Average of 20 invented events of each kind</span>
+  </p>
+  <div role="img" aria-label={alt}>
+    {
+      waits.map((w) => (
+        <div class="wait">
+          <span class="wait-event">{w.event}</span>
+          {bars(w).map(({ teams, before }) => (
+            <span class="wait-bar">
+              {teams > 0 && <i class:list={{ before }} style={`width: ${((teams / most) * 100).toFixed(2)}%`} />}
+              <b>{teams}</b>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+  <ul class="waits-key" aria-hidden="true">
+    <li><i class="before"></i>The order we had</li>
+    <li><i></i>The draw</li>
+  </ul>
+</div>
