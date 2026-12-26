@@ -6,27 +6,27 @@ interface Props {
 }
 const { alt } = Astro.props;
 
-const most = Math.max(...waits.flatMap((w) => [w.before, w.draw]));
-const bars = (w: (typeof waits)[number]) => [
-  { teams: w.before, before: true },
-  { teams: w.draw, before: false },
+const most = Math.max(...waits.flatMap((w) => [w.before.teams, w.draw.teams]));
+const bars = (w: (typeof waits)[number]): { teams: number; label?: string; before: boolean }[] => [
+  { ...w.before, before: true },
+  { ...w.draw, before: false },
 ];
 ---
 
 <div class="waits">
   <p class="waits-title">
-    <strong>Teams with more than an hour and a half between two presentations</strong>
-    <span>Average of 20 invented events of each kind</span>
+    <strong>Teams that wait more than an hour and a half between two presentations</strong>
+    <span>Out of 150, on average, in 20 made-up events</span>
   </p>
   <div role="img" aria-label={alt}>
     {
       waits.map((w) => (
         <div class="wait">
           <span class="wait-event">{w.event}</span>
-          {bars(w).map(({ teams, before }) => (
+          {bars(w).map(({ teams, label, before }) => (
             <span class="wait-bar">
-              {teams > 0 && <i class:list={{ before }} style={`width: ${((teams / most) * 100).toFixed(2)}%`} />}
-              <b>{teams}</b>
+              <i class:list={{ before }} style={`width: ${((teams / most) * 100).toFixed(2)}%`} />
+              <b>{label ?? Math.round(teams)}</b>
             </span>
           ))}
         </div>
