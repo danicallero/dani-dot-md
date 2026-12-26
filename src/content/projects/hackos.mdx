@@ -164,7 +164,7 @@ It can also happen that the server does answer and says no, because something ch
 ![Flow diagram of a scan: it's saved on the device, sent to the server with its id, and then confirmed, sent again or rejected with a reason.](scan-journey.webp)
 *What happens to a scan*
 
-## The queue
+## Queues
 
 If we only got one thing right this time, it had to be this one. A team can enter several challenges, each challenge has its own queue and all the rooms run at the same time, so the team you want to call may well be presenting two doors down.
 
@@ -189,6 +189,53 @@ All the judges in a room now fill in the same form at the same time, and they ca
 *The form the judges fill in*
 
 If a team doesn't show up, hackOS tells us how long ago it was called and leaves the decision to a person. And if they turn up later, we can always put them back in.
+
+### How long you have left
+
+In FastTrack you could type your email and see a rough time. hackOS had one too, but it was worked out separately in several places, and before the rooms opened it could tell you three times the real wait. Now there's a single calculation, and the web, the app, the TVs and the judges' desk all use it.
+
+It counts from the hour the judging starts, and it looks at how many rooms your challenge has, how many teams fit at each door and how long the team inside has been there. At first it goes by the time we've set for each challenge, which is eight minutes to present and two to get ready unless someone changes it. As teams finish, it goes more and more by how long the last twenty really took, so if a challenge is running late you can see it in your wait.
+
+Next to the minutes it also says the time, something like "around 17:40", so you can go for a coffee without doing the maths. And if you've turned off the notifications on your phone, the app reminds you while you're waiting, with a button to turn them back on, because that's how we call you.
+
+### At the door
+
+Each queue has a limit of teams waiting at the door, which is two unless we change it, and now each room can have its own, so one with less space outside can call fewer. The companies can change it for their rooms too. When there's a place, the next team is called without anyone pressing anything, in the order of the number everybody sees on their phone.
+
+After presenting you get five minutes before another room can call you, and so does any other team that shares someone with yours. FastTrack already did this, and here we can choose how long it is. If the judges need a team that's still resting they can call it by hand, and hackOS tells them how many minutes it had left and asks if they're sure.
+
+### Who goes first
+
+At first hackOS put the teams in the order of their project numbers, with the ones that had asked to go early at the front. Every queue started with more or less the same teams, so several rooms wanted them at once, and some of them then had a very long wait until their next one.
+
+Now we draw the places of all the queues together. It starts from pure chance, so it doesn't matter who uploaded their project first. Then it swaps teams around, looking first for everyone to have time to rest between rooms, then for nobody to spend too long between one presentation and the next, and then for each team to present around the time it asked for. We can see how it went and draw again until the first team is called.^[A project that gets its place after the draw goes to the end of the queue.]
+
+![The result of a draw, in Spanish: 30 of 30 teams at the time they asked for, no team with little rest and none with a long wait. Below, three queues with their teams and the time each one should finish.](queue-draw.webp)
+*The result of a draw, in Spanish and with made-up companies*
+
+To ask for a time, you choose between the beginning, the middle and the end on the page of your project. Each one comes with its hours, which depend on how many teams have entered your challenges, so they move as more projects come in. If you're in several challenges, they're the hours of your first presentation. And when there are so few teams that the queue lasts less than an hour, it only tells you by when you'll have started.
+
+![The page of a submitted project, in Spanish, with a menu to choose when to present: whenever, at the beginning from 10:00 to 11:25, towards the middle from 11:25 to 12:45 or at the end from 12:45 to 14:10.](queue-when.webp)
+*Choosing when to present, in Spanish*
+![Emilia eating a slice of pizza over a list of three queues, with the position, the wait and the time of each one. The first says position 3, wait of about 24 minutes, around 17:40.](queue-wait.webp)
+*Waiting in three queues*
+
+None of this has been through a real event yet, so the only numbers I have are simulated. We made up twenty events of each size, with their teams, challenges and rooms, and ran them with the order we had before and with the draw, keeping the five minutes of rest in both.
+
+<Waits alt="Teams with more than an hour and a half between two presentations, on average over 20 invented events of each kind. 60 teams with one room per challenge: 2.3 with the order we had, 0 with the draw. 60 teams with up to three rooms: 0 and 0. 150 teams with one room per challenge: 35.6 and 0.3. 150 teams with up to four rooms: 0.6 and 0. 150 teams with one room per challenge and each queue at its own pace: 49.3 and 27.2." />
+
+Where it changes the most is a big event with only one room per challenge. With 60 teams and a few more rooms nobody was waiting that long before either, so there the draw doesn't fix anything. And in the last one some queues go faster than planned and others up to 30% slower, which the draw can't know beforehand, so out of 150 teams there are still 27 with a long wait. That event lasts almost nine hours, and what really helps is opening more rooms.
+
+Counting all the sizes we tried, 95% of the teams that asked for a time got it, and with the old order it was 83%. There's also a case where it gets worse: in the big event with one room per challenge, if everything goes 15% faster than planned, it's 82% with the draw and 90.5% with the old order.
+
+### If something goes wrong
+
+We can pause all the rooms at once and open them again later. The teams that are inside finish, and the ones at the door go back to the top of their queue. We can also see how many teams each queue has judged and how many it has in total.
+
+![Three rooms side by side, with three teams at the first door, none at the second and one at the third. Below, the next teams in each queue.](queue-rooms.webp)
+*All the rooms on one page, with made-up teams*
+
+If the whole thing goes down, we can carry on with a printed list of every queue, with the rooms and the rough times, as long as we've downloaded it before. And what a judge is writing stays in their browser until the server has saved it, so if they lose the wifi or close the tab by accident it's still there when they come back.
 
 ## Import Devpost
 

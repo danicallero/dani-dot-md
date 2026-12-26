@@ -1,7 +1,7 @@
 const WORDS_PER_MINUTE = 220;
 
 /** A chart counts as a picture. */
-const PICTURE = /<img\b|<Weeks\b|!\[[^\]]*\]\([^)]*\)/g;
+const PICTURE = /<img\b|<(?:Waits|Weeks)\b|!\[[^\]]*\]\([^)]*\)/g;
 
 /** Seconds spent on the pictures: 12 on the first, one less on each of the next, never under 3. */
 const pictureSeconds = (count: number) => Array.from({ length: count }, (_, i) => Math.max(3, 12 - i)).reduce((a, b) => a + b, 0);
